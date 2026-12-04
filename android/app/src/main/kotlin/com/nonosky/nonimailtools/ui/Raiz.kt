@@ -110,7 +110,7 @@ internal fun Cascaron(tabInicial: Int = 0) {
         },
     ) { inner ->
         Column(Modifier.padding(inner)) {
-            BannerActualizacion()
+            if (!EN_PLAY) BannerActualizacion()
             val m = Modifier.weight(1f)
             when (tab) {
                 0 -> LimpiarScreen({ tab = 2 }, m)

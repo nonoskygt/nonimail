@@ -57,7 +57,8 @@ El servicio web (mt.nonosky.com) **no** está en este repositorio. Las apps solo
 - Escritorio y Android llevan **el mismo número de versión**: `escritorio/package.json` → `version` y `android/gradle.properties` → `nmt.versionName`.
 - Una etiqueta `vX.Y.Z` compila todo y lo publica en un solo release de este repositorio, que es de donde se actualizan las apps:
   - `escritorio-release.yml`: Windows, Linux y Mac;
-  - `android.yml`: APK firmado.
+  - `android.yml`: APK firmado (se actualiza solo desde GitHub) y el AAB de **Google Play** (`NoniMail-Tools-X.Y.Z.aab`).
+- El AAB sale del tipo de build `play` (`bundlePlay`): misma app y firma, pero sin autoactualización, sin permisos de instalar paquetes ni de batería y sin botones de «Suscribirse» (política de pagos de Play; `EN_PLAY` en `ui/Comunes.kt`). Iniciar sesión sigue trayendo la suscripción comprada en la web.
 - Android no se compila en máquinas con poca memoria; para eso está el CI.
 
 ## Pendiente

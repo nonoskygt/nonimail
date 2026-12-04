@@ -93,7 +93,9 @@ fun BloquePermisos() {
             BotonPrimario(
                 stringResource(R.string.permitir),
                 {
-                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
+                    // Play: without REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (restricted), straight to the system list.
+                    val intent = if (EN_PLAY) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    else Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
                     runCatching { ctx.startActivity(intent) }.onFailure {
                         runCatching { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                     }
