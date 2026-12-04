@@ -96,7 +96,7 @@ fun BloqueLicencias() {
                     Text(nombreTipo(tipo), style = MaterialTheme.typography.bodyMedium, color = d.text, modifier = Modifier.weight(1f))
                     val hasta = fecha.format(Date((g.vence ?: 0) * 1000))
                     if (g.permitido) Sello(stringResource(if (g.fuente == Fuente.SUSCRIPCION) R.string.plan_suscripcion_hasta else R.string.lic_activa_hasta, hasta), Tono.OK)
-                    else BotonTexto(stringResource(R.string.suscribirse), { abrirUrl(ctx, BuildConfig.SUBSCRIBE_URL) })
+                    else if (!EN_PLAY) BotonTexto(stringResource(R.string.suscribirse), { abrirUrl(ctx, BuildConfig.SUBSCRIBE_URL) })
                 }
             }
         }

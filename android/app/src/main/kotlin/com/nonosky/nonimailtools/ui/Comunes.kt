@@ -108,6 +108,13 @@ fun SelectorCuenta(
 }
 
 /**
+ * Build for Google Play (`-Pnmt.origenDescarga=play`): Play installs and updates the app, and the
+ * subscription is not sold from inside it (Play payments policy), so no self-update and no
+ * «Subscribe» links. Signing in still brings a subscription bought elsewhere.
+ */
+val EN_PLAY: Boolean get() = BuildConfig.ORIGEN_DESCARGA == "play"
+
+/**
  * Locked card shown when a private-domain account tries a real run without the subscription (or an old
  * license). Scanning and simulating stay free. Signing in brings the subscription by itself.
  */
@@ -124,7 +131,7 @@ fun PuertaLicencia(tipo: Tipo, cuenta: String) {
         Etiqueta(cuenta)
         var entrando by remember { mutableStateOf(false) }
         Fila {
-            BotonPrimario(stringResource(R.string.suscribirse), { abrirUrl(ctx, BuildConfig.SUBSCRIBE_URL) }, Modifier.weight(1f))
+            if (!EN_PLAY) BotonPrimario(stringResource(R.string.suscribirse), { abrirUrl(ctx, BuildConfig.SUBSCRIBE_URL) }, Modifier.weight(1f))
             if (sesion.isEmpty()) BotonSecundario(stringResource(R.string.iniciar_sesion), { entrando = true }, Modifier.weight(1f))
         }
         if (entrando) DialogoSesion(onCerrar = { entrando = false }, onAbierta = { entrando = false })

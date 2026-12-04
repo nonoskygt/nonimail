@@ -75,6 +75,13 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (keystoreFile != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
+        // Google Play: same app and signature as release, without self-update or install permissions
+        // (src/play/AndroidManifest.xml) and without links to buy outside Play (EN_PLAY in ui/Comunes.kt).
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            buildConfigField("String", "ORIGEN_DESCARGA", "\"play\"")
+        }
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"

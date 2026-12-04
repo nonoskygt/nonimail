@@ -2,6 +2,7 @@ package com.nonosky.nonimailtools
 
 import android.app.Application
 import android.content.Context
+import com.nonosky.nonimailtools.ui.EN_PLAY
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -82,7 +83,7 @@ class NmtApp : Application() {
                 telemetry.registrar(Telemetria.inicio())
                 telemetry.programarPeriodico()
                 telemetry.enviarYa()
-                actualizaciones.alIniciar()
+                if (!EN_PLAY) actualizaciones.alIniciar()
                 // Signed in to the web service: refresh the licenses bought since last time.
                 if (servicio.email.value.isNotEmpty()) {
                     scope.launch(Dispatchers.IO) { runCatching { servicio.traerLicencias() } }
@@ -102,7 +103,7 @@ class NmtApp : Application() {
 
             override fun onStop(owner: LifecycleOwner) {
                 periodico?.cancel(); periodico = null
-                actualizaciones.alSalir()
+                if (!EN_PLAY) actualizaciones.alSalir()
                 telemetry.enviarYa()
             }
         })

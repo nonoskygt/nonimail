@@ -53,7 +53,7 @@ jobs:
             -Dorg.gradle.workers.max=4 -Dkotlin.daemon.jvmargs=-Xmx1g)
           # Own watchdog: when the build hangs, print thread dumps and fail with a log, instead of
           # GitHub cancelling the job at the limit and losing the output.
-          ./gradlew "${args[@]}" :core:test :app:testDebugUnitTest assembleDebug &
+          ./gradlew "${args[@]}" :core:test :app:testDebugUnitTest assembleDebug :app:bundlePlay &
           build=$!
           ( sleep 1500
             echo "::error::Gradle did not finish in 25 minutes; thread dumps follow"
@@ -63,6 +63,16 @@ jobs:
           wait "$build" && rc=0 || rc=$?
           kill "$watchdog" 2>/dev/null || true
           exit $rc
+
+      - name: The Google Play build carries no self-update or restricted permissions
+        run: |
+          m=$(find app/build/intermediates -path '*play*' -name AndroidManifest.xml | grep -i merged | head -1)
+          test -n "$m" || { echo "::error::merged play manifest not found"; exit 1; }
+          echo "$m"
+          # match the attribute, not the name alone: the merged manifest keeps XML comments that mention them
+          if grep -E 'android:name="android.permission.(REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION|REQUEST_UPDATE_OWNERSHIP|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)"' "$m"; then
+            echo "::error::the play build still asks for a permission Google Play rejects"; exit 1
+          fi
 
       - name: Upload test reports on failure
         if: failure()
@@ -115,7 +125,7 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           echo "NMT_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build signed APK and AAB (download origin = github)
+      - name: Build signed APK (origin = github) and the Google Play AAB (build type play)
         timeout-minutes: 30
         env:
           NMT_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -126,7 +136,7 @@ jobs:
           ./gradlew --no-daemon --console=plain \
             "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dorg.gradle.workers.max=4 \
-            assembleRelease bundleRelease \
+            assembleRelease bundlePlay \
             -Pnmt.origenDescarga=github \
             -Pnmt.versionName="$VERSION"
 
@@ -137,7 +147,7 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/NoniMail-Tools-$VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "dist/NoniMail-Tools.apk"
-          cp app/build/outputs/bundle/release/app-release.aab "dist/NoniMail-Tools-$VERSION.aab"
+          cp app/build/outputs/bundle/play/app-play.aab "dist/NoniMail-Tools-$VERSION.aab"
           "$ANDROID_HOME"/build-tools/37.0.0/apksigner verify --print-certs dist/NoniMail-Tools.apk | grep -v '^WARNING'
           (cd dist && sha256sum NoniMail-Tools-"$VERSION".apk NoniMail-Tools.apk NoniMail-Tools-"$VERSION".aab > SHA256SUMS-android.txt)
           cat dist/SHA256SUMS-android.txt

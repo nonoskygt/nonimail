@@ -82,7 +82,7 @@ fun AjustesScreen(modifier: Modifier = Modifier) {
         item { Tarjeta { BloqueIdioma() } }
         item { Tarjeta { BloqueApariencia() } }
         item { Tarjeta { BloqueIA() } }
-        item { Tarjeta { BloqueActualizacion() } }
+        if (!EN_PLAY) item { Tarjeta { BloqueActualizacion() } }
         item { Tarjeta { BloqueTelemetria() } }
         item { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { BloquePermisos() } }
         item {
