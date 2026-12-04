@@ -69,7 +69,8 @@ jobs:
           m=$(find app/build/intermediates -path '*play*' -name AndroidManifest.xml | grep -i merged | head -1)
           test -n "$m" || { echo "::error::merged play manifest not found"; exit 1; }
           echo "$m"
-          if grep -E 'REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION|REQUEST_UPDATE_OWNERSHIP|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' "$m"; then
+          # match the attribute, not the name alone: the merged manifest keeps XML comments that mention them
+          if grep -E 'android:name="android.permission.(REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION|REQUEST_UPDATE_OWNERSHIP|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)"' "$m"; then
             echo "::error::the play build still asks for a permission Google Play rejects"; exit 1
           fi
 
