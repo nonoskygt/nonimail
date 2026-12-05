@@ -148,16 +148,11 @@
     <string name="protegidos_ejemplo">uno@banco.com, empresa.com</string>
     <string name="patron_proteccion">Patrón de protección (regex)</string>
     <string name="patron_invalido">El patrón no es válido</string>
-    <string name="simulacion">Solo simular</string>
-    <string name="simulacion_pista">No se mueve nada mientras esté encendido.</string>
-    <string name="simulacion_sync_pista">Cuenta lo que se copiaría.</string>
-    <string name="simular">Simular</string>
     <string name="mover_papelera">Eliminar %1$d correos</string>
     <string name="mover_ahora">Eliminar ahora</string>
     <string name="confirmar_titulo">¿Eliminar?</string>
     <string name="confirmar_texto">%1$d correos de %2$d remitentes de %3$s van a la papelera. Allí puede recuperarlos.</string>
     <string name="limpiando_avance">%1$d de %2$d remitentes · %3$d movidos</string>
-    <string name="resultado_simulacion">Se moverían %1$d correos a «%2$s»</string>
     <string name="resultado_movidos">%1$d correos eliminados a «%2$s»</string>
     <string name="protegidos_respetados">Se respetaron %1$d correos protegidos.</string>
     <string name="omitidos_remitentes">%1$d remitentes omitidos (protegidos).</string>
@@ -179,10 +174,8 @@
     <string name="carpetas_excluir">Omitir estas carpetas</string>
     <string name="carpetas_excluir_ejemplo">Spam, Papelera</string>
     <string name="sincronizar_ahora">Sincronizar ahora</string>
-    <string name="resultado_simulacion_titulo">Simulación</string>
     <string name="resultado_sync_titulo">Resultado de la sincronización</string>
     <string name="ya_estaban">Ya estaban</string>
-    <string name="por_copiar">Por copiar</string>
     <string name="copiados">Copiados</string>
     <string name="errores">Errores</string>
     <string name="en_origen">En origen</string>
@@ -194,7 +187,7 @@
     <string name="verificado_ok">Verificado: todo lo del origen está en el destino</string>
     <string name="verificado_faltan">Verificación: faltan %1$d correos</string>
     <string name="puerta_titulo">%1$s necesita la suscripción</string>
-    <string name="puerta_detalle">%1$s es una cuenta comercial. %2$s por %3$d días. Simular es gratis.</string>
+    <string name="puerta_detalle">%1$s es una cuenta comercial. %2$s por %3$d días. Escanear es gratis.</string>
     <string name="precio_periodo">%1$s · %2$d días</string>
     <string name="lic_gratis">Gratis</string>
     <string name="lic_sin_licencia">Sin licencia</string>
@@ -263,7 +256,6 @@
     <string name="fase_baja">Dándose de baja %1$d / %2$d</string>
     <string name="baja_al_ejecutar">Se dará de baja al ejecutar</string>
     <string name="darse_de_baja">Darse de baja</string>
-    <string name="bajas_simuladas">Se daría de baja: %1$d de %2$d</string>
     <string name="bajas_hechas">Bajas hechas: %1$d de %2$d</string>
     <string name="medidor">RAM %1$s · CPU %2$d%% · %3$s</string>
     <string name="dureza_hint">Se marcan para eliminar los remitentes con ruido ≥ %1$d.</string>

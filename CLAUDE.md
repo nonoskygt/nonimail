@@ -30,8 +30,9 @@ El servicio web (mt.nonosky.com) **no** está en este repositorio. Las apps solo
      - casilla **Darse de baja**, si trae List-Unsubscribe;
      - **Quitar regla**, que devuelve la decisión al ruido y la dureza.
    - La dureza se muestra explícita: valor 0–100, Suave/Estricta y el ruido mínimo que se elimina.
-   - La baja se hace al ejecutar, después de eliminar: one-click, luego correo por SMTP, luego enlace; solo https y nunca hacia la red local. En simulación no se envía nada.
+   - La baja se hace al ejecutar, después de eliminar: one-click, luego correo por SMTP, luego enlace; solo https y nunca hacia la red local.
    - Lo que se elimina va a la Papelera y sale de la lista.
+   - **No hay «Solo simular»** en ninguna parte (escritorio, Android ni web): Limpiar y Sincronizar siempre ejecutan, con confirmación.
    - Las reglas se sincronizan con la cuenta de la web (`SERVICIO.md`) si compró al menos una vez; sin sesión, sin servicio o sin compra (`404 requiere_compra`) quedan en el equipo y Ajustes lo explica. Ajustes tiene la tarjeta «Preferencias y sincronización» para crear la cuenta (correo válido o Google).
    - «Mantener funcionando en el servidor» (Limpiar y Sincronizar, suscripción): crea, cambia o borra la tarea con `/api/tareas`, con consentimiento explícito para guardar las credenciales cifradas; dureza nunca menor que `tareas.durezaMin` (30). Gmail con OAuth pide contraseña de aplicación para la tarea.
 6. **Terminales en vivo:**
@@ -41,7 +42,7 @@ El servicio web (mt.nonosky.com) **no** está en este repositorio. Las apps solo
 7. **Planes (gratis y suscripción):**
    - No hay pestaña de licencias. Ajustes tiene la sección «Planes» (plan actual, tabla de precios y qué incluye), visible para todos.
    - Las cuentas personales (dominios públicos) son gratis: ven la explicación de los planes en Ajustes, pero sin avisos ni bloqueos en Limpiar y Sincronizar.
-   - Las cuentas de dominio propio ven «Iniciar sesión» (la cuenta de la web, que trae sola el plan y las licencias) y «Suscribirse». Sin cobertura escanean y simulan.
+   - Las cuentas de dominio propio ven «Iniciar sesión» (la cuenta de la web, que trae sola el plan y las licencias) y «Suscribirse». Sin cobertura solo escanean.
    - Abre la puerta una licencia `NMT1.` vigente (las ya vendidas siguen valiendo) o el comprobante de suscripción `NMTS1.` de `GET /api/plan`; los dos van firmados (Ed25519) y se verifican sin conexión. El plan se renueva al abrir y cada 12 h con sesión.
    - Precios, URL de suscripción y rutas del servicio van en `defaults.json` / `gradle.properties`; si hay red, manda la tabla de `/api/plan`.
 8. **Sin asistente de configuración:** todo está en Ajustes y la app abre directo en sus pestañas. Solo pide de nuevo lo que se desconecta, como el inicio de sesión con Google.

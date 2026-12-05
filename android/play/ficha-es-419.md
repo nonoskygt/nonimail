@@ -18,7 +18,6 @@ LIMPIAR
 • Usted decide: Conservar o Eliminar guardan una regla para la próxima vez.
 • Darse de baja de las listas que lo permiten, después de limpiar.
 • Lo eliminado va a la Papelera. Nada se borra para siempre.
-• Simule primero: ve cuántos correos se irían antes de mover uno solo.
 
 SINCRONIZAR
 • Copia carpetas y mensajes de una cuenta IMAP a otra: Gmail, Outlook/Hotmail, Yahoo, iCloud o el correo de su dominio.

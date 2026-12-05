@@ -1,6 +1,6 @@
 'use strict';
 // Sincronizar: una corrida a la vez de runSync() entre dos cuentas guardadas, con progreso por SSE
-// (eventos t:'sync'). Una cuenta comercial sin licencia de sincronización corre en simulación.
+// (eventos t:'sync'). Una cuenta comercial sin suscripción no sincroniza (402).
 const { runSync } = require('./engine');
 const { t } = require('../i18n');
 
@@ -16,10 +16,10 @@ class SyncRunner {
 
   view() {
     const s = this.st;
-    return { running: s.running, dryRun: s.dryRun, forced: s.forced, origen: s.origen, destino: s.destino, progress: s.progress, result: s.result, gate: s.gate, startedAt: s.startedAt, lines: s.lines.slice(-200) };
+    return { running: s.running, origen: s.origen, destino: s.destino, progress: s.progress, result: s.result, gate: s.gate, startedAt: s.startedAt, lines: s.lines.slice(-200) };
   }
 
-  async start({ origen, destino, dryRun = true, folders = [], excludeFolders = [] }) {
+  async start({ origen, destino, folders = [], excludeFolders = [] }) {
     if (this.st.running) throw Object.assign(new Error(t('sync.err.busy')), { code: 409 });
     if (!origen || !destino) throw Object.assign(new Error(t('sync.err.pick')), { code: 400 });
     if (origen === destino) throw Object.assign(new Error(t('sync.err.same')), { code: 400 });
@@ -29,26 +29,23 @@ class SyncRunner {
     if (same(src, dst)) throw Object.assign(new Error(t('sync.err.same')), { code: 400 });
 
     const cfg = this.o.cfg();
-    const wantDry = dryRun !== false;
     const gate = this.o.licenses.gate([src.email, dst.email], 'sincronizar');
-    const forced = !wantDry && !gate.permitido;
-    const dry = wantDry || forced;
+    if (!gate.permitido) throw Object.assign(new Error(gate.motivo), { code: 402, gate });
     const list = (v) => (Array.isArray(v) ? v : String(v || '').split(',')).map(s => String(s).trim()).filter(Boolean);
 
     const st = this.st;
-    Object.assign(st, { running: true, abort: false, dryRun: dry, forced, origen: src.email, destino: dst.email, lines: [], progress: null, result: null, gate, startedAt: new Date().toISOString() });
+    Object.assign(st, { running: true, abort: false, origen: src.email, destino: dst.email, lines: [], progress: null, result: null, gate, startedAt: new Date().toISOString() });
     const max = cfg.sync.maxLogLines;
     const log = (text) => {
       const l = { ts: new Date().toISOString().slice(11, 19), text };
       st.lines.push(l); if (st.lines.length > max) st.lines.splice(0, st.lines.length - max);
       this.o.sse({ t: 'sync', tipo: 'linea', ...l });
     };
-    if (forced) log(t('sync.forcedDry', { reason: gate.motivo }));
-    this.o.sse({ t: 'sync', tipo: 'inicio', dryRun: dry, forced, origen: st.origen, destino: st.destino, gate });
+    this.o.sse({ t: 'sync', tipo: 'inicio', origen: st.origen, destino: st.destino, gate });
     const t0 = Date.now();
 
     runSync({
-      origen: src.mb, destino: dst.mb, dryRun: dry, folders: list(folders), excludeFolders: list(excludeFolders),
+      origen: src.mb, destino: dst.mb, dryRun: false, folders: list(folders), excludeFolders: list(excludeFolders),
       maxBytes: cfg.sync.maxBytes,
       options: { fetchBatch: cfg.sync.fetchBatch, progressEvery: cfg.sync.progressEvery, socketTimeoutMs: cfg.sync.socketTimeoutMs, connectionTimeoutMs: cfg.imap.connectionTimeoutMs, greetingTimeoutMs: cfg.imap.greetingTimeoutMs },
       onLog: log,
@@ -61,7 +58,7 @@ class SyncRunner {
         this.o.sse({ t: 'sync', tipo: 'fin', result: st.result });
         if (this.o.onEnd) { try { this.o.onEnd(st); } catch (_) {} }
       });
-    return { ok: true, dryRun: dry, forcedDryRun: forced, gate };
+    return { ok: true, gate };
   }
 }
 

@@ -68,7 +68,6 @@ Safety rules:
 - Moving means **Trash**, which you can recover. There is no permanent delete.
 - No Trash folder, or a server without MOVE/UIDPLUS: nothing is moved.
 - Banks, receipts, security codes and conversations you took part in are protected before any score counts.
-- **Dry run** is on by default and shows what would happen.
 - If you stop, Ollama goes down or you close the app, **Resume** continues from the last finished batch.
 - **Unsubscribe** tries one-click (RFC 8058), then a `mailto:` message, then the link. Only `https` links to public addresses are opened.
 
@@ -78,7 +77,7 @@ Scoring uses your local Ollama model («This computer's AI»): no subject or bod
 
 ## Sync
 
-Pick **Source** and **Destination** among your accounts (optionally filter folders), then **Simulate** or **Sync**.
+Pick **Source** and **Destination** among your accounts (optionally filter folders), then **Sync**.
 
 - Copies only what is missing, comparing by Message-ID (or a hash when there is none).
 - Keeps folders, flags (read, starred) and the original dates. Sent, Trash, Drafts and Junk merge with the destination's own.
@@ -96,7 +95,7 @@ Pick **Source** and **Destination** among your accounts (optionally filter folde
 | 5 to 19 | USD 2.50 | USD 24 |
 | 20 or more | USD 2 | USD 19 |
 
-Settings → **Plans** shows your plan, this table (the service's one when online) and the **Subscribe** button, which opens the web. Without a subscription, an own-domain account can always **scan and simulate**.
+Settings → **Plans** shows your plan, this table (the service's one when online) and the **Subscribe** button, which opens the web. Without a subscription, an own-domain account can only **scan**.
 The app signs in with the web account (Settings → Rules, or «Sign in» on an own-domain account) and fetches the subscription proof by itself (`NMTS1.…`, signed with Ed25519): it is checked offline and renewed at start and every 12 h. If the subscription has free seats, an own-domain account takes one by itself. `NMT1.` licenses already sold keep working until they expire.
 Sender rules are kept in the cloud only if you bought the service at least once; otherwise they stay on the computer.
 
@@ -125,7 +124,7 @@ Events wait in a queue on disk and go out in batches every 5 minutes, after each
 
 ### Collective filter
 
-The filter is on by default. When you **execute** a clean (never on a scan or a simulation), the app sends to `https://mt.nonosky.com` one decision per **bulk** sender (it has `List-Unsubscribe` or a noreply/marketing-style address) on a custom domain: **only the domain** (for example `shop.com`), the signals the filter saw (unsubscribe, noreply, names of the matched rules, AI score and mail count), your decision (`eliminar`, `conservar`, `nunca` or `baja`) and whether you overrode the filter. Personal mail domains (Gmail, Hotmail, etc.) are not sent. **Never** subjects, contents, full addresses or your account.
+The filter is on by default. When you **execute** a clean (never on a scan), the app sends to `https://mt.nonosky.com` one decision per **bulk** sender (it has `List-Unsubscribe` or a noreply/marketing-style address) on a custom domain: **only the domain** (for example `shop.com`), the signals the filter saw (unsubscribe, noreply, names of the matched rules, AI score and mail count), your decision (`eliminar`, `conservar`, `nunca` or `baja`) and whether you overrode the filter. Personal mail domains (Gmail, Hotmail, etc.) are not sent. **Never** subjects, contents, full addresses or your account.
 Once a day the app downloads the signed domain reputation and always uses it, even if you do not share.
 
 **Stop sharing:** turn off **Settings → System → Help improve the filter** (or `NMT_FILTRO=0`). The queue is emptied and nothing else leaves; the downloaded reputation keeps being used.

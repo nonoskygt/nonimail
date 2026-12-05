@@ -45,13 +45,12 @@ Un configurador corto se ejecuta una vez y puede repetirse desde Ajustes:
 - **Reputación colectiva**: una vez al día se baja la reputación de dominios (firmada con Ed25519 y verificada con la clave pública de la app); es una capa del motor después de las protecciones y las reglas y antes de la IA. «Compartir qué remitentes elimina» (Ajustes) envía solo el dominio de remitentes masivos, nunca asuntos, contenido ni su cuenta.
 - **Las protecciones siempre ganan**: bancos, facturas, códigos de verificación (un patrón regex que usted puede editar), su lista de protegidos y las personas a quienes usted escribe. Un remitente protegido nunca se mueve.
 - El correo va solo a la papelera (se detecta con la marca `\Trash` o por nombre). Si el buzón no tiene papelera, la ejecución se rechaza.
-- **Solo simular** viene encendido de fábrica.
 
 **IA en el teléfono.** Tres niveles (Básico, Mediano y Grande) corren en el teléfono con [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM); la app lee su RAM y su espacio libre y recomienda el mayor que cabe (RAM de al menos 2 veces el modelo más 2 GB, y espacio de al menos el modelo más 1 GB). Los modelos salen de los repositorios `litert-community` de Hugging Face que no piden inicio de sesión; las direcciones, los tamaños y las sumas SHA-256 están en el bloque `localAi` de `core/src/main/resources/com/nonosky/nonimailtools/core/defaults.json`, y el archivo se comprueba antes de cargarlo. «Servidor en mi red» (Ollama) queda como cuarta opción y las reglas siempre son el respaldo.
 
 ## Sincronizar
 
-- Elija origen y destino, incluya o excluya carpetas si quiere, simule primero y luego ejecute.
+- Elija origen y destino, incluya o excluya carpetas si quiere y ejecute.
 - Solo se copia lo que falta. La identidad es el Message-ID; sin él, un hash de fecha, remitente, destinatarios, asunto y tamaño. Los duplicados legítimos se respetan.
 - Se conservan banderas y fecha interna, se mapean las carpetas especiales (Enviados, Papelera, Borradores, Spam, Archivo) y se omiten las carpetas virtuales de Gmail.
 - El avance muestra carpetas, mensajes y bytes. Al final la app verifica que todo lo del origen esté en el destino.
@@ -63,7 +62,7 @@ Las operaciones largas corren en un servicio en primer plano con notificación y
 
 - **Gratis, para siempre:** las cuentas personales (proveedores públicos como Gmail, Outlook, Yahoo, iCloud), limpiadas y sincronizadas desde la app, con la IA del teléfono o con reglas.
 - **Suscripción** (por cuenta de correo, mensual o anual; Ajustes → Planes muestra la tabla): cuentas de empresa (dominio propio), la IA de Nonosky en el servidor, tareas permanentes («Mantener funcionando en el servidor»: limpieza cada N días y sincronización sin parar, aunque el teléfono esté apagado), la herramienta web y las preferencias en la nube.
-- Sin suscripción, una cuenta de empresa siempre puede escanear y simular. «Suscribirse» abre la página web; al iniciar sesión la suscripción llega sola como un comprobante firmado `NMTS1.…` (Ed25519, verificado sin conexión, renovado cada 12 h). Las claves de licencia `NMT1.…` ya vendidas siguen valiendo hasta que vencen.
+- Sin suscripción, una cuenta de empresa solo puede escanear. «Suscribirse» abre la página web; al iniciar sesión la suscripción llega sola como un comprobante firmado `NMTS1.…` (Ed25519, verificado sin conexión, renovado cada 12 h). Las claves de licencia `NMT1.…` ya vendidas siguen valiendo hasta que vencen.
 
 ## Privacidad / Telemetría
 
@@ -72,7 +71,7 @@ El interruptor «Enviar uso y errores a Nonosky» viene **encendido de fábrica*
 Qué se envía (contrato v1, `app: "android"`):
 
 - **Instalación** (una vez al día como máximo): identificador de instalación (UUID aleatorio), versión de la app, sistema y versión, arquitectura, idioma, zona horaria, origen de la descarga (`github`, `mt` o `desconocido`), si hay IA local y el nombre de su modelo.
-- **Eventos**: `inicio` (se abrió la app); `cuenta` (dirección agregada, proveedor, personal o no); `limpiar` (cuenta, escaneo o ejecución, simulación, correos revisados, remitentes, correos movidos, segundos, resultado, con licencia); `sincronizar` (direcciones de origen y destino, simulación, carpetas, mensajes, copiados, bytes, segundos, resultado, con licencia); `licencia` (cuenta, función, canal, vencimiento); `error` (mensaje, pila de hasta 4000 caracteres, contexto, cuenta).
+- **Eventos**: `inicio` (se abrió la app); `cuenta` (dirección agregada, proveedor, personal o no); `limpiar` (cuenta, escaneo o ejecución, correos revisados, remitentes, correos movidos, segundos, resultado, con licencia); `sincronizar` (direcciones de origen y destino, simulación, carpetas, mensajes, copiados, bytes, segundos, resultado, con licencia); `licencia` (cuenta, función, canal, vencimiento); `error` (mensaje, pila de hasta 4000 caracteres, contexto, cuenta).
 - El servidor agrega su IP, país, región, ciudad y la fecha.
 
 **Nunca se envía**: contraseñas, tokens, claves de licencia completas, asuntos, cuerpos ni remitentes de sus correos. En los errores se tachan las direcciones de correo que no sean sus cuentas y todo lo que parezca una contraseña o un token.

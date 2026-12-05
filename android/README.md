@@ -45,13 +45,12 @@ A short configurator runs once and can be repeated from Settings:
 - **Collective reputation**: once a day a domain reputation is downloaded (Ed25519-signed, checked with the public key bundled in the app); it is an engine layer after protections and rules and before the AI. «Share which senders you delete» (Settings) sends only the domain of bulk senders, never subjects, content or your account.
 - **Protections always win**: banks, invoices, verification codes (a keep-override regex you can edit), your own protected list, and people you write to. Protected senders are never moved.
 - Mail goes to the Trash only (found by the `\Trash` special-use flag or by name). If the mailbox has no Trash folder, the run is refused.
-- **Simulate only** is on by default.
 
 **On-device AI.** Three tiers (Basic, Medium, Large) run on the phone with [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM); the app reads your RAM and free storage and recommends the largest that fits (RAM of at least 2x the model plus 2 GB, storage of at least the model plus 1 GB). The models come from the ungated `litert-community` repositories on Hugging Face, so no login is needed; URLs, sizes and SHA-256 sums are in the `localAi` block of `core/src/main/resources/com/nonosky/nonimailtools/core/defaults.json`, and the file is checked before it is loaded. "Server on my network" (Ollama) stays as a fourth choice, and the heuristics are always the fallback.
 
 ## Sync
 
-- Choose source and destination, optionally include or exclude folders, simulate first, then run.
+- Choose source and destination, optionally include or exclude folders, then run.
 - Only missing messages are copied. Identity is the Message-ID; without one, a hash of date, from, to, subject and size. Real duplicates are respected.
 - Flags and internal date are kept, special folders (Sent, Trash, Drafts, Junk, Archive) are mapped, Gmail's virtual folders are skipped.
 - Progress shows folders, messages and bytes. At the end the app verifies that everything in the source is in the destination.
@@ -63,7 +62,7 @@ Long operations run in a foreground service with a notification and a Cancel but
 
 - **Free, forever:** personal accounts (public providers such as Gmail, Outlook, Yahoo, iCloud), cleaned and synced from the app, with the AI on the phone or with rules.
 - **Subscription** (per e-mail account, monthly or yearly; Settings → Plans shows the table): business accounts (your own domain), Nonosky AI on the server, permanent tasks («Keep running on the server»: cleaning every N days and non-stop syncing, even with the phone off), the web tool and preferences in the cloud.
-- Without the subscription, a business account can always scan and simulate. «Subscribe» opens the web page; signing in brings the subscription by itself as a signed proof `NMTS1.…` (Ed25519, checked offline, renewed every 12 h). License keys `NMT1.…` already sold keep working until they expire.
+- Without the subscription, a business account can only scan. «Subscribe» opens the web page; signing in brings the subscription by itself as a signed proof `NMTS1.…` (Ed25519, checked offline, renewed every 12 h). License keys `NMT1.…` already sold keep working until they expire.
 
 ## Privacy / Telemetry
 
@@ -72,7 +71,7 @@ The switch «Send usage and errors to Nonosky» is **on by default** and you can
 What is sent (contract v1, `app: "android"`):
 
 - **Installation** (once a day at most): install id (random UUID), app version, OS and version, CPU architecture, language, time zone, download origin (`github`, `mt` or `desconocido`), whether local AI is configured and its model name.
-- **Events**: `inicio` (app opened); `cuenta` (address added, provider, personal or not); `limpiar` (account, scan or run, dry run, messages reviewed, senders, messages moved, seconds, result, licensed); `sincronizar` (source and destination addresses, dry run, folders, messages, copied, bytes, seconds, result, licensed); `licencia` (account, function, channel, expiry); `error` (message, stack trace up to 4000 characters, context, account).
+- **Events**: `inicio` (app opened); `cuenta` (address added, provider, personal or not); `limpiar` (account, scan or run, messages reviewed, senders, messages moved, seconds, result, licensed); `sincronizar` (source and destination addresses, dry run, folders, messages, copied, bytes, seconds, result, licensed); `licencia` (account, function, channel, expiry); `error` (message, stack trace up to 4000 characters, context, account).
 - The server adds your IP, country, region, city and date.
 
 **Never sent**: passwords, tokens, full license keys, subjects, bodies or senders of your mail. In errors, e-mail addresses other than your own accounts and anything that looks like a password or token are masked.

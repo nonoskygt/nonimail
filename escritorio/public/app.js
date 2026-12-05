@@ -235,7 +235,7 @@
     const running = !!(S.job && S.job.running);
     $('cl-scan').disabled = running || !acct.ready; $('cl-run').disabled = running || !acct.ready || !S.scanDone && !S.senders.size;
     $('cl-auto').disabled = running || !acct.ready;
-    for (const id of ['cl-range', 'cl-dry', 'cl-unsub', 'cl-dureza']) $(id).disabled = running;
+    for (const id of ['cl-range', 'cl-unsub', 'cl-dureza']) $(id).disabled = running;
     clear($('cl-gate')).append(gatePill(S.config.gate));
     renderTarea('limpiar');
     renderTermTitles();
@@ -276,7 +276,7 @@
     }
     const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
     $('cl-phase-t').textContent = label;
-    $('cl-phase-s').textContent = [extra, ph.name === 'connect' ? '' : `${pct}%`, j.etaSec != null && j.running ? fmtEta(j.etaSec) : '', j.dryRun ? t('ui.dry') : ''].filter(Boolean).join(' · ');
+    $('cl-phase-s').textContent = [extra, ph.name === 'connect' ? '' : `${pct}%`, j.etaSec != null && j.running ? fmtEta(j.etaSec) : ''].filter(Boolean).join(' · ');
     $('cl-bar').style.width = `${Math.max(2, pct)}%`;
     $('cl-stop').hidden = !j.running;
   }
@@ -405,7 +405,7 @@
   async function startClean(kind) {
     const acct = activeAcct();
     if (!acct) return;
-    const days = parseInt($('cl-range').value, 10), dry = $('cl-dry').checked, unsub = $('cl-unsub').checked; // en «Limpiar todo» el interruptor sí baja a los que borra
+    const days = parseInt($('cl-range').value, 10), unsub = $('cl-unsub').checked; // en «Limpiar todo» el interruptor sí baja a los que borra
     const range = $('cl-range').selectedOptions[0].textContent.toLowerCase();
     try {
       let r;
@@ -417,20 +417,19 @@
         if (!emails.length) return toast(t('ui.clean.nothing'), 'bad');
         const n = emails.reduce((a, e) => a + S.senders.get(e).count, 0);
         const bajas = [...S.senders.values()].filter(unsubMarked).map(x => x.email);
-        const lines = [t('ui.clean.confirmRun', { n: emails.length, m: fmtNum(n), range }), dry ? t('ui.dry') : t('ui.clean.toTrash')];
-        if (bajas.length) lines.push(t('ui.clean.confirmUnsub', { n: bajas.length }) + (dry ? ` · ${t('ui.clean.confirmUnsubDry')}` : ''));
+        const lines = [t('ui.clean.confirmRun', { n: emails.length, m: fmtNum(n), range }), t('ui.clean.toTrash')];
+        if (bajas.length) lines.push(t('ui.clean.confirmUnsub', { n: bajas.length }));
         const ok = await ask(t('ui.clean.run'), lines, t('ui.clean.run'));
         if (!ok) return;
         clear($('cl-log')); resetFeeds();
-        r = await api('POST', '/api/execute', { daysBack: days, emails, dryRun: dry, unsub: bajas });
+        r = await api('POST', '/api/execute', { daysBack: days, emails, unsub: bajas });
         S.lastExec = emails;
       } else {
-        const ok = await ask(t('ui.clean.auto'), [t('ui.clean.confirmAuto', { range, strict: dureza() }), dry ? t('ui.dry') : t('ui.clean.toTrash')], t('ui.clean.auto'));
+        const ok = await ask(t('ui.clean.auto'), [t('ui.clean.confirmAuto', { range, strict: dureza() }), t('ui.clean.toTrash')], t('ui.clean.auto'));
         if (!ok) return;
         clear($('cl-log')); resetFeeds();
-        r = await api('POST', '/api/autorun', { daysBack: days, dureza: dureza(), dryRun: dry, autoUnsub: unsub });
+        r = await api('POST', '/api/autorun', { daysBack: days, dureza: dureza(), autoUnsub: unsub });
       }
-      if (r.forcedDryRun) toast(r.gate.motivo, 'bad');
       S.job = r; renderAll();
     } catch (e) { fail(e); if (e.status === 402) refreshConfig(); }
   }
@@ -505,9 +504,8 @@
       if ($('sy-dst').value === $('sy-src').value && list[1]) $('sy-dst').value = list[1].id;
     }
     const running = !!(S.sync && S.sync.running);
-    for (const id of ['sy-src', 'sy-dst', 'sy-folders', 'sy-exclude', 'sy-dry']) $(id).disabled = running;
+    for (const id of ['sy-src', 'sy-dst', 'sy-folders', 'sy-exclude']) $(id).disabled = running;
     $('sy-run').disabled = running; $('sy-stop').hidden = !running;
-    $('sy-run').textContent = $('sy-dry').checked ? t('ui.sync.simulate') : t('ui.sync.run');
     renderSyncGate();
     renderTarea('sincronizar');
     const st = S.sync || {};
@@ -524,14 +522,14 @@
       const inner = p.folderTotal ? (p.copied || 0) / p.folderTotal : 0;
       const frac = p.foldersTotal ? Math.min(1, f + inner / p.foldersTotal) : inner;
       $('sy-bar').style.width = `${Math.max(2, Math.round(frac * 100))}%`;
-      $('sy-prog-t').textContent = [p.folder, p.folderTotal ? `${fmtNum(p.copied || 0)}/${fmtNum(p.folderTotal)}` : '', st.dryRun ? t('ui.dry') : ''].filter(Boolean).join(' · ');
+      $('sy-prog-t').textContent = [p.folder, p.folderTotal ? `${fmtNum(p.copied || 0)}/${fmtNum(p.folderTotal)}` : ''].filter(Boolean).join(' · ');
     }
     const res = clear($('sy-result'));
     if (!running && st.result) {
       const r = st.result;
       if (r.error) res.append(h('div', { class: 'msgline bad', text: r.error }));
       else if (r.cancelled) res.append(h('div', { class: 'msgline warn', text: t('ui.sync.cancelled') }));
-      else res.append(h('div', { class: `msgline ${r.ok ? 'ok' : 'warn'}`, text: (r.dryRun ? t('ui.sync.resultDry', { toCopy: fmtNum(r.totals.toCopy), source: fmtNum(r.totals.source) }) : t('ui.sync.resultOk', { copied: fmtNum(r.totals.copied), bytes: fmtBytes(r.totals.bytes) })) + (r.verification ? ` · ${r.verification.ok ? t('ui.sync.verified') : t('ui.sync.notVerified', { n: r.verification.missing })}` : '') }));
+      else res.append(h('div', { class: `msgline ${r.ok ? 'ok' : 'warn'}`, text: t('ui.sync.resultOk', { copied: fmtNum(r.totals.copied), bytes: fmtBytes(r.totals.bytes) }) + (r.verification ? ` · ${r.verification.ok ? t('ui.sync.verified') : t('ui.sync.notVerified', { n: r.verification.missing })}` : '') }));
     }
   }
   function renderSyncGate() {
@@ -546,17 +544,12 @@
   }
   $('sy-src').addEventListener('change', () => { renderSyncGate(); renderTarea('sincronizar'); });
   $('sy-dst').addEventListener('change', () => { renderSyncGate(); renderTarea('sincronizar'); });
-  $('sy-dry').addEventListener('change', renderSync);
   $('sy-run').onclick = async () => {
-    const dry = $('sy-dry').checked;
-    if (!dry) {
-      const ok = await ask(t('ui.sync.run'), [t('ui.sync.confirm', { src: $('sy-src').selectedOptions[0].text, dst: $('sy-dst').selectedOptions[0].text })], t('ui.sync.run'));
-      if (!ok) return;
-    }
+    const ok = await ask(t('ui.sync.run'), [t('ui.sync.confirm', { src: $('sy-src').selectedOptions[0].text, dst: $('sy-dst').selectedOptions[0].text })], t('ui.sync.run'));
+    if (!ok) return;
     try {
       clear($('sy-log'));
-      const r = await api('POST', '/api/sync/start', { origen: $('sy-src').value, destino: $('sy-dst').value, dryRun: dry, folders: $('sy-folders').value, excludeFolders: $('sy-exclude').value });
-      if (r.forcedDryRun) toast(r.gate.motivo, 'bad');
+      const r = await api('POST', '/api/sync/start', { origen: $('sy-src').value, destino: $('sy-dst').value, folders: $('sy-folders').value, excludeFolders: $('sy-exclude').value });
       S.sync = await api('GET', '/api/sync'); renderSync();
     } catch (e) { fail(e); }
   };
@@ -842,7 +835,7 @@
     // limpieza
     const c = s.cleaning;
     for (const k of ['daysBack', 'windowDays', 'dureza', 'band', 'fetchChunk', 'bodyMaxChars']) $(`c-${k}`).value = c[k];
-    for (const k of ['protectConversations', 'autoUnsub', 'dryRun']) $(`c-${k}`).checked = !!c[k];
+    for (const k of ['protectConversations', 'autoUnsub']) $(`c-${k}`).checked = !!c[k];
     $('c-myAddresses').value = (c.myAddresses || []).join(', ');
     // apariencia
     langControl($('ap-lang'), S.config.languageSetting ?? s.language ?? '', (v) => pickLanguage(v).catch(fail), true);
@@ -1069,7 +1062,7 @@
   $('c-save').onclick = () => {
     const c = { ...S.settings.settings.cleaning };
     for (const k of ['daysBack', 'windowDays', 'dureza', 'band', 'fetchChunk', 'bodyMaxChars']) c[k] = parseInt($(`c-${k}`).value, 10);
-    for (const k of ['protectConversations', 'autoUnsub', 'dryRun']) c[k] = $(`c-${k}`).checked;
+    for (const k of ['protectConversations', 'autoUnsub']) c[k] = $(`c-${k}`).checked;
     c.myAddresses = $('c-myAddresses').value.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
     saveSettings({ cleaning: c }).then(() => { initCleanControls(); }).catch(() => {});
   };
@@ -1449,7 +1442,7 @@
     const c = S.config.cleaning;
     if (!busy()) {
       cl.dureza = c.dureza; $('cl-dureza').value = c.dureza; renderDureza();
-      $('cl-dry').checked = !!c.dryRun; $('cl-unsub').checked = !!c.autoUnsub;
+      $('cl-unsub').checked = !!c.autoUnsub;
       const sel = $('cl-range'); const opt = [...sel.options].find(o => parseInt(o.value, 10) === c.daysBack);
       if (opt) sel.value = opt.value;
     }
@@ -1485,7 +1478,7 @@
       S.job = S.config.job || { running: false };
       S.sync = S.config.sync;
       try { S.lic = await api('GET', '/api/licenses'); } catch (_) { /* sin licencias */ }
-      initCleanControls(); $('sy-dry').checked = true; loadRulesMap();
+      initCleanControls(); loadRulesMap();
       if (S.config.auth.signedIn) api('POST', '/api/licenses/sync', {}).then(() => refreshConfig()).catch(() => { /* sin red: valen las claves guardadas */ });
       loadTareas();
       // si había un escaneo hecho, el servidor lo conserva: se recupera

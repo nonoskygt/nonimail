@@ -148,16 +148,11 @@
     <string name="protegidos_ejemplo">one@bank.com, company.com</string>
     <string name="patron_proteccion">Keep pattern (regex)</string>
     <string name="patron_invalido">The pattern is not valid</string>
-    <string name="simulacion">Simulate only</string>
-    <string name="simulacion_pista">Nothing moves while this is on.</string>
-    <string name="simulacion_sync_pista">Counts what would be copied.</string>
-    <string name="simular">Simulate</string>
     <string name="mover_papelera">Delete %1$d messages</string>
     <string name="mover_ahora">Delete now</string>
     <string name="confirmar_titulo">Delete?</string>
     <string name="confirmar_texto">%1$d messages from %2$d senders of %3$s go to the Trash. You can recover them there.</string>
     <string name="limpiando_avance">%1$d of %2$d senders · %3$d moved</string>
-    <string name="resultado_simulacion">%1$d messages would move to “%2$s”</string>
     <string name="resultado_movidos">%1$d messages deleted to “%2$s”</string>
     <string name="protegidos_respetados">%1$d protected messages were kept.</string>
     <string name="omitidos_remitentes">%1$d senders skipped (protected).</string>
@@ -179,10 +174,8 @@
     <string name="carpetas_excluir">Skip these folders</string>
     <string name="carpetas_excluir_ejemplo">Spam, Trash</string>
     <string name="sincronizar_ahora">Sync now</string>
-    <string name="resultado_simulacion_titulo">Simulation</string>
     <string name="resultado_sync_titulo">Sync result</string>
     <string name="ya_estaban">Already there</string>
-    <string name="por_copiar">To copy</string>
     <string name="copiados">Copied</string>
     <string name="errores">Errors</string>
     <string name="en_origen">In source</string>
@@ -194,7 +187,7 @@
     <string name="verificado_ok">Verified: everything in the source is in the destination</string>
     <string name="verificado_faltan">Verification: %1$d messages missing</string>
     <string name="puerta_titulo">%1$s needs the subscription</string>
-    <string name="puerta_detalle">%1$s is a commercial account. %2$s for %3$d days. Simulating is free.</string>
+    <string name="puerta_detalle">%1$s is a commercial account. %2$s for %3$d days. Scanning is free.</string>
     <string name="precio_periodo">%1$s · %2$d days</string>
     <string name="lic_gratis">Free</string>
     <string name="lic_sin_licencia">No license</string>
@@ -263,7 +256,6 @@
     <string name="fase_baja">Unsubscribing %1$d / %2$d</string>
     <string name="baja_al_ejecutar">Will unsubscribe when run</string>
     <string name="darse_de_baja">Unsubscribe</string>
-    <string name="bajas_simuladas">Would unsubscribe: %1$d of %2$d</string>
     <string name="bajas_hechas">Unsubscribed: %1$d of %2$d</string>
     <string name="medidor">RAM %1$s · CPU %2$d%% · %3$s</string>
     <string name="dureza_hint">Senders with noise ≥ %1$d are marked for deletion.</string>

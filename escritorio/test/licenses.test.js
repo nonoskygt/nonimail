@@ -1,5 +1,5 @@
 'use strict';
-// Puerta de licencias: cuentas personales gratis, comerciales solo simulan hasta tener clave NMT1 firmada (Ed25519).
+// Puerta de licencias: cuentas personales gratis, comerciales solo escanean hasta tener clave NMT1 firmada (Ed25519).
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');

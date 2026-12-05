@@ -105,7 +105,6 @@ fun LimpiarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
         mutableStateOf((v.escaneoCantidad.takeIf { it > 0 && v.escaneoModo == "dias" } ?: defaults.cleaning.scanDays).toString())
     }
     var dureza by rememberSaveable { mutableIntStateOf(v.duerezaEfectiva) }
-    var simulacion by rememberSaveable { mutableStateOf(true) }
     var confirmar by rememberSaveable { mutableStateOf(false) }
     // «Darse de baja» per sender: what the person set; otherwise the global switch, only for senders being deleted.
     val bajaMarca = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
@@ -280,7 +279,6 @@ fun LimpiarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
 
             item {
                 Tarjeta {
-                    FilaInterruptor(stringResource(R.string.simulacion), simulacion, { simulacion = it }, detalle = stringResource(R.string.simulacion_pista))
                     FilaInterruptor(stringResource(R.string.baja_todos), bajaTodos, { bajaTodos = it })
                     val estado = limpieza
                     if (estado is EstadoLimpieza.Corriendo) {
@@ -289,13 +287,11 @@ fun LimpiarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
                         BotonSecundario(stringResource(R.string.cancelar), { app.operaciones.cancelar() }, Modifier.fillMaxWidth(), icono = Icons.Filled.Close)
                     } else {
                         val n = resumen?.correos ?: 0
-                        val bloqueada = !simulacion && puerta?.permitido == false
+                        val bloqueada = puerta?.permitido == false
                         if (bloqueada) PuertaLicencia(Tipo.LIMPIAR, cuenta.email)
                         BotonPrimario(
-                            if (simulacion) stringResource(R.string.simular) else stringResource(R.string.mover_papelera, n),
-                            {
-                                if (simulacion) lanzar(ctx, app, cuenta, elegidos.toList(), true, protegidos, keepEfectivo, resultado.senders.filter(::bajaMarcada), reglas) else confirmar = true
-                            },
+                            stringResource(R.string.mover_papelera, n),
+                            { confirmar = true },
                             Modifier.fillMaxWidth(),
                             activo = !ocupada && (resumen?.remitentes ?: 0) > 0 && !bloqueada,
                             icono = Iconos.Brillo,
@@ -320,7 +316,7 @@ fun LimpiarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
             confirmButton = {
                 BotonPrimario(stringResource(R.string.mover_ahora), {
                     confirmar = false
-                    lanzar(ctx, app, cuenta, elegidos.toList(), false, protegidos, keepEfectivo, resultado?.senders.orEmpty().filter(::bajaMarcada), reglas)
+                    lanzar(ctx, app, cuenta, elegidos.toList(), protegidos, keepEfectivo, resultado?.senders.orEmpty().filter(::bajaMarcada), reglas)
                 })
             },
             dismissButton = { BotonTexto(stringResource(R.string.cancelar), { confirmar = false }) },
@@ -330,9 +326,9 @@ fun LimpiarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
 
 private fun lanzar(
     ctx: android.content.Context, app: NmtApp, cuenta: com.nonosky.nonimailtools.data.Cuenta, elegidos: List<String>,
-    dryRun: Boolean, protegidos: List<String>, keep: String, bajas: List<SenderScore>, reglas: Map<String, String>,
+    protegidos: List<String>, keep: String, bajas: List<SenderScore>, reglas: Map<String, String>,
 ) {
-    app.operaciones.iniciar(ctx, Trabajo.Limpiar(cuenta, elegidos.toList(), dryRun, protegidos, keep, bajas, reglas))
+    app.operaciones.iniciar(ctx, Trabajo.Limpiar(cuenta, elegidos.toList(), false, protegidos, keep, bajas, reglas))
 }
 
 @Composable
@@ -492,8 +488,7 @@ private fun ResultadoLimpieza(e: EstadoLimpieza.Listo) {
     val d = dulce
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Sello(
-            if (r.dryRun) stringResource(R.string.resultado_simulacion, r.total, r.trash ?: "—")
-            else stringResource(R.string.resultado_movidos, r.total, r.trash ?: "—"),
+            stringResource(R.string.resultado_movidos, r.total, r.trash ?: "—"),
             Tono.OK,
         )
         if (r.trash == null) Pista(stringResource(R.string.err_sin_papelera), error = true)
@@ -502,7 +497,7 @@ private fun ResultadoLimpieza(e: EstadoLimpieza.Listo) {
         if (r.cancelled) Sello(stringResource(R.string.operacion_cancelada), Tono.AVISO)
         if (e.bajas.isNotEmpty()) {
             val ok = e.bajas.values.count { it.ok }
-            Sello(stringResource(if (r.dryRun) R.string.bajas_simuladas else R.string.bajas_hechas, ok, e.bajas.size), if (ok == e.bajas.size) Tono.OK else Tono.AVISO)
+            Sello(stringResource(R.string.bajas_hechas, ok, e.bajas.size), if (ok == e.bajas.size) Tono.OK else Tono.AVISO)
         }
     }
 }

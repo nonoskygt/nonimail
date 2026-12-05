@@ -116,7 +116,7 @@ val EN_PLAY: Boolean get() = BuildConfig.ORIGEN_DESCARGA == "play"
 
 /**
  * Locked card shown when a private-domain account tries a real run without the subscription (or an old
- * license). Scanning and simulating stay free. Signing in brings the subscription by itself.
+ * license). Scanning stays free. Signing in brings the subscription by itself.
  */
 @Composable
 fun PuertaLicencia(tipo: Tipo, cuenta: String) {

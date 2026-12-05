@@ -68,7 +68,6 @@ Reglas de seguridad:
 - Mover es llevar a la **Papelera**, que usted puede recuperar. No existe el borrado definitivo.
 - Sin carpeta Papelera, o con un servidor sin MOVE/UIDPLUS, no se mueve nada.
 - Bancos, recibos, códigos de seguridad y conversaciones en las que usted participó se protegen antes de que cuente cualquier puntaje.
-- **Simulación** viene activada y muestra lo que pasaría.
 - Si usted para, se cae Ollama o cierra la app, **Continuar** sigue desde el último lote terminado.
 - **Dar de baja** prueba un clic (RFC 8058), luego un correo `mailto:` y luego el enlace. Solo se abren enlaces `https` a direcciones públicas.
 
@@ -78,7 +77,7 @@ El puntaje lo da su modelo local de Ollama («IA de este equipo»): ningún asun
 
 ## Sincronizar
 
-Elija **Origen** y **Destino** entre sus cuentas (opcionalmente filtre carpetas) y luego **Simular** o **Sincronizar**.
+Elija **Origen** y **Destino** entre sus cuentas (opcionalmente filtre carpetas) y luego **Sincronizar**.
 
 - Copia solo lo que falta, comparando por Message-ID (o por una huella si no lo hay).
 - Conserva carpetas, banderas (leído, destacado) y las fechas originales. Enviados, Papelera, Borradores y Spam se unen con los propios del destino.
@@ -96,7 +95,7 @@ Elija **Origen** y **Destino** entre sus cuentas (opcionalmente filtre carpetas)
 | 5 a 19 | USD 2.50 | USD 24 |
 | 20 o más | USD 2 | USD 19 |
 
-Ajustes → **Planes** muestra su plan, esta tabla (la del servicio si hay red) y el botón **Suscribirse**, que abre la web. Sin suscripción, una cuenta de dominio propio siempre puede **escanear y simular**.
+Ajustes → **Planes** muestra su plan, esta tabla (la del servicio si hay red) y el botón **Suscribirse**, que abre la web. Sin suscripción, una cuenta de dominio propio solo puede **escanear**.
 La app inicia sesión con la cuenta de la web (Ajustes → Reglas, o «Iniciar sesión» en una cuenta de dominio propio) y trae sola el comprobante de la suscripción (`NMTS1.…`, firmado con Ed25519): se verifica sin conexión y se renueva al abrir y cada 12 h. Si la suscripción tiene lugares libres, la cuenta de dominio propio ocupa uno sola. Las licencias `NMT1.` que ya se vendieron siguen valiendo hasta que vencen.
 Las reglas por remitente se guardan en la nube solo si usted compró el servicio al menos una vez; si no, quedan en el equipo.
 
@@ -125,7 +124,7 @@ Los eventos esperan en una cola en disco y salen en lotes cada 5 minutos, al ter
 
 ### Filtro colectivo
 
-El filtro viene activo. Al **ejecutar** una limpieza (nunca al escanear ni en simulación), la app envía a `https://mt.nonosky.com` una decisión por cada remitente **masivo** (trae `List-Unsubscribe` o una dirección tipo noreply o marketing) de dominio propio: **solo el dominio** (por ejemplo `tienda.com`), las señales que vio el filtro (baja, noreply, nombres de las reglas que coincidieron, puntaje de la IA y cantidad de correos), su decisión (`eliminar`, `conservar`, `nunca` o `baja`) y si usted contradijo al filtro. Los dominios de correo personal (Gmail, Hotmail, etc.) no se envían. **Nunca** asuntos, contenido, direcciones completas ni su cuenta.
+El filtro viene activo. Al **ejecutar** una limpieza (nunca al escanear), la app envía a `https://mt.nonosky.com` una decisión por cada remitente **masivo** (trae `List-Unsubscribe` o una dirección tipo noreply o marketing) de dominio propio: **solo el dominio** (por ejemplo `tienda.com`), las señales que vio el filtro (baja, noreply, nombres de las reglas que coincidieron, puntaje de la IA y cantidad de correos), su decisión (`eliminar`, `conservar`, `nunca` o `baja`) y si usted contradijo al filtro. Los dominios de correo personal (Gmail, Hotmail, etc.) no se envían. **Nunca** asuntos, contenido, direcciones completas ni su cuenta.
 La app descarga una vez al día la reputación firmada de los dominios y la usa siempre, aunque usted no comparta.
 
 **Para dejar de compartir:** apague **Ajustes → Sistema → Ayudar a mejorar el filtro** (o `NMT_FILTRO=0`). Se vacía la cola y no sale nada más; la reputación descargada se sigue usando.

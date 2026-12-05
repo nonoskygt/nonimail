@@ -49,7 +49,6 @@ fun SincronizarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
     val estado by app.operaciones.sync.collectAsState()
     val ocupada by app.operaciones.ocupada.collectAsState()
 
-    var simulacion by rememberSaveable { mutableStateOf(true) }
     var incluir by rememberSaveable(v.syncIncluir) { mutableStateOf(v.syncIncluir) }
     var excluir by rememberSaveable(v.syncExcluir) { mutableStateOf(v.syncExcluir) }
 
@@ -79,8 +78,7 @@ fun SincronizarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
                 SelectorCuenta(stringResource(R.string.destino), cuentas.filter { it.id != origen.id }, destino, { app.ajustes.sync(origen.id, it.id, incluir, excluir) })
                 Campo(incluir, { incluir = it }, stringResource(R.string.carpetas_incluir), placeholder = stringResource(R.string.carpetas_todas))
                 Campo(excluir, { excluir = it }, stringResource(R.string.carpetas_excluir), placeholder = stringResource(R.string.carpetas_excluir_ejemplo))
-                FilaInterruptor(stringResource(R.string.simulacion), simulacion, { simulacion = it }, detalle = stringResource(R.string.simulacion_sync_pista))
-                if (!simulacion && puerta?.permitido == false) {
+                if (puerta?.permitido == false) {
                     PuertaLicencia(Tipo.SINCRONIZAR, puerta.cuenta)
                 }
                 if (estado is EstadoSync.Corriendo) {
@@ -89,13 +87,13 @@ fun SincronizarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
                     BotonSecundario(stringResource(R.string.cancelar), { app.operaciones.cancelar() }, Modifier.fillMaxWidth(), icono = Icons.Filled.Close)
                 } else {
                     BotonPrimario(
-                        stringResource(if (simulacion) R.string.simular else R.string.sincronizar_ahora),
+                        stringResource(R.string.sincronizar_ahora),
                         {
                             app.ajustes.sync(origen.id, destino.id, incluir, excluir)
-                            app.operaciones.iniciar(ctx, Trabajo.Sincronizar(origen, destino, simulacion, listaDe(incluir), listaDe(excluir)))
+                            app.operaciones.iniciar(ctx, Trabajo.Sincronizar(origen, destino, false, listaDe(incluir), listaDe(excluir)))
                         },
                         Modifier.fillMaxWidth(), icono = Icons.Filled.Refresh,
-                        activo = !ocupada && (simulacion || puerta?.permitido == true),
+                        activo = !ocupada && puerta?.permitido == true,
                     )
                     (estado as? EstadoSync.Error)?.let { Pista(textoFallo(it.f), error = true) }
                 }
@@ -120,13 +118,13 @@ fun SincronizarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
             val r = listo.r
             item {
                 Tarjeta {
-                    Titulo(stringResource(if (r.dryRun) R.string.resultado_simulacion_titulo else R.string.resultado_sync_titulo))
+                    Titulo(stringResource(R.string.resultado_sync_titulo))
                     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Cifra(r.totals.existing.toString(), stringResource(R.string.ya_estaban), Modifier.weight(1f))
-                        Cifra((if (r.dryRun) r.totals.toCopy else r.totals.copied).toString(), stringResource(if (r.dryRun) R.string.por_copiar else R.string.copiados), Modifier.weight(1f))
+                        Cifra(r.totals.copied.toString(), stringResource(R.string.copiados), Modifier.weight(1f))
                         Cifra(r.totals.errors.toString(), stringResource(R.string.errores), Modifier.weight(1f))
                     }
-                    if (!r.dryRun) Pista(stringResource(R.string.bytes_copiados, bytesLegibles(r.totals.bytes)))
+                    Pista(stringResource(R.string.bytes_copiados, bytesLegibles(r.totals.bytes)))
                     if (r.cancelled) Sello(stringResource(R.string.operacion_cancelada), Tono.AVISO)
                     if (r.overLimit) Sello(stringResource(R.string.limite_alcanzado), Tono.AVISO)
                     r.error?.let { Pista(stringResource(R.string.err_generico), error = true) }
@@ -136,7 +134,7 @@ fun SincronizarScreen(irAAjustes: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
-            items(r.folders, key = { it.source }) { f -> FilaCarpeta(f, r.dryRun) }
+            items(r.folders, key = { it.source }) { f -> FilaCarpeta(f) }
         }
     }
 }
@@ -163,7 +161,7 @@ private fun ProgresoSync(p: SyncProgress) {
 }
 
 @Composable
-private fun FilaCarpeta(f: FolderResult, simulacion: Boolean) {
+private fun FilaCarpeta(f: FolderResult) {
     val d = dulce
     Tarjeta(hundida = true) {
         Text(f.source, style = MaterialTheme.typography.titleSmall, color = d.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -171,7 +169,7 @@ private fun FilaCarpeta(f: FolderResult, simulacion: Boolean) {
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Mini(f.sourceCount.toString(), stringResource(R.string.en_origen))
             Mini(f.existing.toString(), stringResource(R.string.ya_estaban))
-            Mini((if (simulacion) f.toCopy else f.copied).toString(), stringResource(if (simulacion) R.string.por_copiar else R.string.copiados))
+            Mini(f.copied.toString(), stringResource(R.string.copiados))
             if (f.errors > 0) Mini(f.errors.toString(), stringResource(R.string.errores), true)
         }
         f.errorSamples.take(2).forEach { Pista(it, error = true) }

@@ -133,7 +133,7 @@ test('mergeKnown ignora claves desconocidas y convierte tipos', () => {
   const shape = C.pickShape(dflt, C.SETTINGS_PATHS);
   const out = C.mergeKnown(shape, C.deepDefaults(dflt, {}), {
     port: '9000', hack: 1, service: { url: ' https://x.example ', evil: 1 },
-    cleaning: { myAddresses: 'x@y.com, z@w.com', dryRun: false, daysBack: '15' }, heuristics: { subject: '.*' },
+    cleaning: { myAddresses: 'x@y.com, z@w.com', autoUnsub: false, daysBack: '15' }, heuristics: { subject: '.*' },
   });
   assert.equal(out.port, 9000);
   assert.equal('hack' in out, false);
@@ -141,7 +141,7 @@ test('mergeKnown ignora claves desconocidas y convierte tipos', () => {
   assert.equal('evil' in out.service, false);
   assert.equal(out.cleaning.daysBack, 15);
   assert.deepEqual(out.cleaning.myAddresses, ['x@y.com', 'z@w.com']);
-  assert.equal(out.cleaning.dryRun, false);
+  assert.equal(out.cleaning.autoUnsub, false);
   assert.notEqual(out.heuristics.subject, '.*', 'las heurísticas no se tocan desde Ajustes');
 });
 

@@ -120,8 +120,7 @@
     "bodyMaxChars": 2500,
     "protectConversations": true,
     "myAddresses": [],
-    "autoUnsub": true,
-    "dryRun": true
+    "autoUnsub": true
   },
   "heuristicScore": {
     "base": 10,
