@@ -55,17 +55,18 @@ Limpieza que se repite sola y sincronización continua, en el servidor, aunque e
 { tipo: "limpiar" | "sincronizar",
   cuenta:  {correo, host, puerto, usuario, password, tls},
   destino: {correo, host, puerto, usuario, password, tls}   // solo sincronizar
-  cada_dias: 1 | 3 | 7 | 14 | 30,                           // solo limpiar
+  veces_semana: 1..7,                                        // limpiar y sincronizar; 0 o ausente en sincronizar = continua
+  cada_dias: 1 | 3 | 7 | 14 | 30,                           // solo limpiar, apps 1.7.x (sin veces_semana)
   dureza: 0-100,                                            // solo limpiar; ruido mínimo que se elimina
   consentimiento: true }                                    // obligatorio: guardar las credenciales cifradas
 ```
-`PATCH /api/tareas/{id}` `{activa?, cada_dias?, dureza?, password?, password_destino?}` → `Tarea`
+`PATCH /api/tareas/{id}` `{activa?, veces_semana?, cada_dias?, dureza?, password?, password_destino?}` → `Tarea`
 - `tls`: `true` = TLS implícito (p. ej. IMAP 993); `false` = sin TLS implícito (STARTTLS si el servidor lo ofrece). Es el `secure` de la cuenta en las apps.
 - Si un cliente no puede mandar `PATCH`, manda `POST /api/tareas/{id}` con `X-HTTP-Method-Override: PATCH` (Android lo hace solo si su cliente HTTP rechaza `PATCH`); el servicio debería aceptarlo.
 `DELETE /api/tareas/{id}` → `204` (borra también las credenciales)
 
-`Tarea`: `{id, tipo, cuenta, destino, cada_dias, cada_minutos, dureza, estado: "activa" | "pausada" | "error", motivo, ultima_corrida, proxima_corrida, ultimo_resultado: {ok, resumen} | null}` (fechas ISO 8601).
-- Sincronizar corre cada `cada_minutos` (15). Limpiar manda a la Papelera solo lo que supera la dureza, respeta las reglas por remitente de la cuenta web y nunca toca contactos ni conversaciones.
+`Tarea`: `{id, tipo, cuenta, destino, veces_semana, cada_dias, cada_minutos, dureza, estado: "activa" | "pausada" | "error", motivo, ultima_corrida, proxima_corrida, ultimo_resultado: {ok, resumen} | null}` (fechas ISO 8601).
+- Con `veces_semana` N la tarea corre cada 168/N horas. Sin ella, sincronizar corre cada `cada_minutos` (15). Limpiar manda a la Papelera solo lo que supera la dureza, respeta las reglas por remitente de la cuenta web y nunca toca contactos ni conversaciones.
 - `402`: sin suscripción o sin lugar para la cuenta. `400`: datos inválidos, falta el consentimiento o se pasó el tope de tareas por usuario (20); el `detail` dice cuál. `409`: ya existe la misma tarea (mismo tipo y cuenta). `422 {codigo: "credenciales"}`: no se pudo entrar a la cuenta al crearla.
 - La limpieza automática nunca baja de dureza 30 aunque se pida menos (las apps ya recortan con `tareas.durezaMin`).
 - Gmail en el servidor va por IMAP con contraseña de aplicación (no por «Iniciar sesión con Google»).

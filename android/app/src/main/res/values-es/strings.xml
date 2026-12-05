@@ -305,8 +305,8 @@
     <string name="suscribirse">Suscribirse</string>
     <string name="plan_suscripcion_hasta">Suscripción hasta %1$s</string>
     <string name="tarea_mantener">Mantener funcionando en el servidor</string>
-    <string name="tarea_limpiar_detalle">Limpia esta cuenta cada %1$d días con dureza %2$d, aunque su equipo esté apagado.</string>
-    <string name="tarea_sync_detalle">Sincroniza sin parar, cada %1$d min, aunque su equipo esté apagado.</string>
+    <string name="tarea_limpiar_detalle">Limpia esta cuenta (%1$s) con dureza %2$d, aunque su equipo esté apagado.</string>
+    <string name="tarea_sync_detalle">Sincroniza (%1$s), aunque su equipo esté apagado.</string>
     <string name="tarea_activa">Activa</string>
     <string name="tarea_pausada">Pausada</string>
     <string name="tarea_error">Error</string>
@@ -349,8 +349,10 @@
     <string name="planes_administrar">Administrar suscripción</string>
     <string name="tarea_err_duplicada">Ya hay una tarea igual para esta cuenta.</string>
     <string name="tarea_err_rechazada">El servicio rechazó la tarea: datos inválidos o llegó al máximo de tareas.</string>
-    <plurals name="tarea_cada_dias">
-        <item quantity="one">Cada %d día</item>
-        <item quantity="other">Cada %d días</item>
+    <string name="tarea_veces_continua">Continua (cada 15 min)</string>
+    <string name="tarea_veces_diario">Todos los días</string>
+    <plurals name="tarea_veces_semana">
+        <item quantity="one">%d vez por semana</item>
+        <item quantity="other">%d veces por semana</item>
     </plurals>
 </resources>

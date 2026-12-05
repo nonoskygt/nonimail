@@ -27,14 +27,14 @@ class RepoTareas(private val api: () -> TareasApi) {
         return CredencialTarea(c.email, c.host, c.port, c.user.ifBlank { c.email }, pw, Security.of(c.security) == Security.SSL)
     }
 
-    fun crearLimpiar(cuenta: CredencialTarea, cadaDias: Int, dureza: Int): ResultadoTareas<Tarea> =
-        api().crearLimpiar(cuenta, cadaDias, dureza).also { poner(it) }
+    fun crearLimpiar(cuenta: CredencialTarea, vecesSemana: Int, dureza: Int): ResultadoTareas<Tarea> =
+        api().crearLimpiar(cuenta, vecesSemana, dureza).also { poner(it) }
 
-    fun crearSincronizar(cuenta: CredencialTarea, destino: CredencialTarea): ResultadoTareas<Tarea> =
-        api().crearSincronizar(cuenta, destino).also { poner(it) }
+    fun crearSincronizar(cuenta: CredencialTarea, destino: CredencialTarea, vecesSemana: Int): ResultadoTareas<Tarea> =
+        api().crearSincronizar(cuenta, destino, vecesSemana).also { poner(it) }
 
-    fun cambiar(id: String, cadaDias: Int? = null, dureza: Int? = null): ResultadoTareas<Tarea> =
-        api().cambiar(id, cadaDias = cadaDias, dureza = dureza).also { poner(it) }
+    fun cambiar(id: String, vecesSemana: Int? = null, dureza: Int? = null): ResultadoTareas<Tarea> =
+        api().cambiar(id, vecesSemana = vecesSemana, dureza = dureza).also { poner(it) }
 
     fun borrar(id: String): ResultadoTareas<Unit> =
         api().borrar(id).also { if (it is ResultadoTareas.Ok || (it is ResultadoTareas.Error && it.status == 404)) _lista.value = _lista.value.filter { t -> t.id != id } }

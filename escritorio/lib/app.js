@@ -253,7 +253,7 @@ async function createApp(o = {}) {
       job: engine.view(), pending: engine.pendingJobs(), sync: SYNC.view(),
       tabs: pestanasActivas(accounts().map(accountView)),
       auth: { ...AUTH.status(), required: algunaRequiereSesion(accounts()) },
-      plan: PLAN.view(), tareas: { cadaDias: cfg.tareas.cadaDias, cadaDiasDefault: cfg.tareas.cadaDiasDefault, durezaMin: cfg.tareas.durezaMin },
+      plan: PLAN.view(), tareas: { vecesSemana: cfg.tareas.vecesSemana, vecesSemanaDefault: cfg.tareas.vecesSemanaDefault, durezaMin: cfg.tareas.durezaMin },
       links: cfg.links, serviceUrl: cfg.service.url, telemetry: !!cfg.telemetry.enabled,
       migratedFrom: STORE.migratedFrom, migratedRepo,
     };
@@ -396,7 +396,8 @@ async function createApp(o = {}) {
     const p = String(typed || '').trim();
     return a.type === 'gmail-oauth' ? p : (p || SECRETS.scope(a.id).get('imapPassword'));
   };
-  const cadaDias = (v) => { const n = parseInt(v, 10); return CFG().tareas.cadaDias.includes(n) ? n : CFG().tareas.cadaDiasDefault; };
+  // veces por semana (1-7); 0 = sincronizar continua
+  const veces = (v, sinc) => { const n = parseInt(v, 10); return (sinc && n === 0) || CFG().tareas.vecesSemana.includes(n) ? n : (sinc ? 0 : CFG().tareas.vecesSemanaDefault); };
   async function activarTarea(b) {
     if (b.consentimiento !== true) throw httpErr(400, t('tareas.err.consent'));
     if (!PLAN.view().incluida) throw httpErr(402, t('tareas.err.402'));
@@ -405,13 +406,15 @@ async function createApp(o = {}) {
     const presets = CFG().presets;
     const body = { tipo: b.tipo, cuenta: cuentaServidor(a, passFor(a, b.password), presets) };
     if (b.tipo === 'limpiar') {
-      body.cada_dias = cadaDias(b.cadaDias);
+      body.veces_semana = veces(b.vecesSemana, false);
       body.dureza = durezaServidor(b.dureza ?? CFG().cleaning.dureza, CFG());
     } else if (b.tipo === 'sincronizar') {
       const d = findAccount(b.destinoId);
       if (!d) throw httpErr(404, t('acct.notFound'));
       if (d.id === a.id) throw httpErr(400, t('sync.err.same'));
       body.destino = cuentaServidor(d, passFor(d, b.passwordDestino), presets);
+      const v = veces(b.vecesSemana, true);
+      if (v) body.veces_semana = v;
     } else throw httpErr(400, t('api.badType'));
     const tarea = await TAREAS.create(body);
     LOG.info(`tareas: ${b.tipo} activada en el servidor para ${a.email}`);
@@ -705,7 +708,7 @@ async function createApp(o = {}) {
     'POST /api/tareas/cambiar': (b) => {
       const c = {};
       if (typeof b.activa === 'boolean') c.activa = b.activa;
-      if (b.cadaDias != null) c.cada_dias = cadaDias(b.cadaDias);
+      if (b.vecesSemana != null) c.veces_semana = veces(b.vecesSemana, b.tipo === 'sincronizar');
       if (b.dureza != null) c.dureza = durezaServidor(b.dureza, CFG());
       if (typeof b.password === 'string' && b.password.trim()) c.password = b.password.trim();
       if (typeof b.passwordDestino === 'string' && b.passwordDestino.trim()) c.password_destino = b.passwordDestino.trim();

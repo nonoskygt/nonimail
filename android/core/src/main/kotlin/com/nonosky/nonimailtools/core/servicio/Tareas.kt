@@ -24,6 +24,8 @@ data class Tarea(
     val destino: String?,
     val cadaDias: Int?,
     val cadaMinutos: Int?,
+    /** 1-7 times a week; null = [cadaDias] (old cleaning tasks) or continuous sync. */
+    val vecesSemana: Int?,
     val dureza: Int?,
     val estado: String,
     val motivo: String?,
@@ -32,6 +34,9 @@ data class Tarea(
     val ultimoOk: Boolean?,
     val ultimoResumen: String?,
 ) {
+    /** Times a week to show: 0 = continuous sync; an old cleaning task every N days is rounded to the week. */
+    fun frecuencia(): Int = vecesSemana ?: if (tipo == SINCRONIZAR) 0 else cadaDias?.let { Math.round(7.0 / it).toInt().coerceIn(1, 7) } ?: 1
+
     /** Same task = same kind and same accounts. */
     fun es(tipo: String, cuenta: String, destino: String? = null): Boolean =
         this.tipo == tipo && this.cuenta.equals(cuenta.trim(), ignoreCase = true) &&
@@ -84,14 +89,15 @@ class TareasApi(
         (o["tareas"] as? JsonArray)?.mapNotNull { e -> (e as? JsonObject)?.let { runCatching { tarea(it) }.getOrNull() } }.orEmpty()
     }
 
-    fun crearLimpiar(cuenta: CredencialTarea, cadaDias: Int, dureza: Int): ResultadoTareas<Tarea> =
-        llamar("POST", ruta, cuerpoCrear(Tarea.LIMPIAR, cuenta, null, cadaDias, dureza, durezaMin)) { tarea(json.parseToJsonElement(it.orEmpty()).jsonObject) }
+    fun crearLimpiar(cuenta: CredencialTarea, vecesSemana: Int, dureza: Int): ResultadoTareas<Tarea> =
+        llamar("POST", ruta, cuerpoCrear(Tarea.LIMPIAR, cuenta, null, vecesSemana, dureza, durezaMin)) { tarea(json.parseToJsonElement(it.orEmpty()).jsonObject) }
 
-    fun crearSincronizar(cuenta: CredencialTarea, destino: CredencialTarea): ResultadoTareas<Tarea> =
-        llamar("POST", ruta, cuerpoCrear(Tarea.SINCRONIZAR, cuenta, destino, null, null, durezaMin)) { tarea(json.parseToJsonElement(it.orEmpty()).jsonObject) }
+    /** [vecesSemana] 0 = continuous. */
+    fun crearSincronizar(cuenta: CredencialTarea, destino: CredencialTarea, vecesSemana: Int = 0): ResultadoTareas<Tarea> =
+        llamar("POST", ruta, cuerpoCrear(Tarea.SINCRONIZAR, cuenta, destino, vecesSemana.takeIf { it > 0 }, null, durezaMin)) { tarea(json.parseToJsonElement(it.orEmpty()).jsonObject) }
 
-    fun cambiar(id: String, activa: Boolean? = null, cadaDias: Int? = null, dureza: Int? = null, password: String? = null, passwordDestino: String? = null): ResultadoTareas<Tarea> =
-        llamar("PATCH", "$ruta/$id", cuerpoCambio(activa, cadaDias, dureza, password, passwordDestino, durezaMin)) { tarea(json.parseToJsonElement(it.orEmpty()).jsonObject) }
+    fun cambiar(id: String, activa: Boolean? = null, vecesSemana: Int? = null, dureza: Int? = null, password: String? = null, passwordDestino: String? = null): ResultadoTareas<Tarea> =
+        llamar("PATCH", "$ruta/$id", cuerpoCambio(activa, vecesSemana, dureza, password, passwordDestino, durezaMin)) { tarea(json.parseToJsonElement(it.orEmpty()).jsonObject) }
 
     fun borrar(id: String): ResultadoTareas<Unit> = llamar("DELETE", "$ruta/$id", null) { }
 
@@ -117,6 +123,7 @@ class TareasApi(
                 destino = correoDe(o["destino"])?.lowercase(),
                 cadaDias = o.int("cada_dias"),
                 cadaMinutos = o.int("cada_minutos"),
+                vecesSemana = o.int("veces_semana"),
                 dureza = o.int("dureza"),
                 estado = o.str("estado").orEmpty(),
                 motivo = o.str("motivo"),
@@ -133,18 +140,19 @@ class TareasApi(
         }
 
         /** The `POST /api/tareas` body; the consent is always sent, the dialog asked for it. */
-        fun cuerpoCrear(tipo: String, cuenta: CredencialTarea, destino: CredencialTarea?, cadaDias: Int?, dureza: Int?, durezaMin: Int = 0): JsonObject = buildJsonObject {
+        fun cuerpoCrear(tipo: String, cuenta: CredencialTarea, destino: CredencialTarea?, vecesSemana: Int?, dureza: Int?, durezaMin: Int = 0): JsonObject = buildJsonObject {
             put("tipo", tipo)
             put("cuenta", credencial(cuenta))
             if (destino != null) put("destino", credencial(destino))
-            if (cadaDias != null) put("cada_dias", cadaDias)
+            if (vecesSemana != null) put("veces_semana", vecesSemana)
             if (dureza != null) put("dureza", durezaEfectiva(dureza, durezaMin))
             put("consentimiento", true)
         }
 
-        fun cuerpoCambio(activa: Boolean?, cadaDias: Int?, dureza: Int?, password: String?, passwordDestino: String?, durezaMin: Int = 0): JsonObject = buildJsonObject {
+        /** [vecesSemana] 0 = back to continuous sync. */
+        fun cuerpoCambio(activa: Boolean?, vecesSemana: Int?, dureza: Int?, password: String?, passwordDestino: String?, durezaMin: Int = 0): JsonObject = buildJsonObject {
             if (activa != null) put("activa", activa)
-            if (cadaDias != null) put("cada_dias", cadaDias)
+            if (vecesSemana != null) put("veces_semana", vecesSemana)
             if (dureza != null) put("dureza", durezaEfectiva(dureza, durezaMin))
             if (password != null) put("password", password)
             if (passwordDestino != null) put("password_destino", passwordDestino)

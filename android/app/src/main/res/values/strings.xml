@@ -305,8 +305,8 @@
     <string name="suscribirse">Subscribe</string>
     <string name="plan_suscripcion_hasta">Subscription until %1$s</string>
     <string name="tarea_mantener">Keep running on the server</string>
-    <string name="tarea_limpiar_detalle">Cleans this account every %1$d days with strictness %2$d, even when your device is off.</string>
-    <string name="tarea_sync_detalle">Syncs non-stop, every %1$d min, even when your device is off.</string>
+    <string name="tarea_limpiar_detalle">Cleans this account (%1$s) with strictness %2$d, even when your computer is off.</string>
+    <string name="tarea_sync_detalle">Syncs (%1$s), even when your computer is off.</string>
     <string name="tarea_activa">Active</string>
     <string name="tarea_pausada">Paused</string>
     <string name="tarea_error">Error</string>
@@ -349,8 +349,10 @@
     <string name="planes_administrar">Manage subscription</string>
     <string name="tarea_err_duplicada">There is already the same task for this account.</string>
     <string name="tarea_err_rechazada">The service rejected the task: invalid data or the task limit was reached.</string>
-    <plurals name="tarea_cada_dias">
-        <item quantity="one">Every %d day</item>
-        <item quantity="other">Every %d days</item>
+    <string name="tarea_veces_continua">Continuous (every 15 min)</string>
+    <string name="tarea_veces_diario">Every day</string>
+    <plurals name="tarea_veces_semana">
+        <item quantity="one">Once a week</item>
+        <item quantity="other">%d times a week</item>
     </plurals>
 </resources>
