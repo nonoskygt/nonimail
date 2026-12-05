@@ -119,7 +119,7 @@ test('no hay pestaña Licencias y «Iniciar sesión» solo existe con una cuenta
   await req('POST', '/api/accounts/delete', { id: priv.body.account.id }); await req('POST', '/api/accounts/delete', { id: pers.body.account.id });
 });
 
-test('sin sesión una cuenta propia se agrega y se simula, pero sus licencias no se traen', async () => {
+test('sin sesión una cuenta propia se agrega, pero sus licencias no se traen', async () => {
   const priv = await req('POST', '/api/accounts/save', imapAccount('ana@empresa.com'));
   assert.equal(priv.status, 200);
   const g = await req('POST', '/api/licenses/gate', { cuenta: 'ana@empresa.com', tipo: 'limpiar' });

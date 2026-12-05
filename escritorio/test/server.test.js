@@ -153,15 +153,13 @@ test('cuentas: probar, guardar sin exponer contraseñas, duplicados y quitar', a
   assert.equal(ev[0].datos.cuenta, 'yo@test.local'); assert.equal(ev[0].datos.personal, false);
 });
 
-test('la puerta de licencias: cuenta comercial solo simula hasta tener clave; con clave ejecuta de verdad', async () => {
+test('la puerta de licencias: cuenta comercial no ejecuta sin clave (402); con clave ejecuta de verdad', async () => {
   const cfg0 = (await req('GET', '/api/config')).body;
   assert.equal(cfg0.gate.permitido, false);
   assert.equal(cfg0.gate.comprar, 'https://mt.nonosky.com/herramienta.html#suscripcion');
 
-  const r1 = await req('POST', '/api/autorun', { daysBack: 30, dureza: 50, dryRun: false, autoUnsub: true });
-  assert.equal(r1.status, 200, JSON.stringify(r1.body));
-  assert.equal(r1.body.forcedDryRun, true);
-  await waitIdle();
+  const r1 = await req('POST', '/api/autorun', { daysBack: 30, dureza: 50, autoUnsub: true });
+  assert.equal(r1.status, 402, JSON.stringify(r1.body));
   assert.equal(await count(imap.port), 2, 'sin licencia no se movió nada');
   assert.equal(smtpSrv.messages.length, 0, 'ni se dio de baja');
   assert.equal((await req('POST', '/api/unsubscribe', { email: 'ofertas@tienda.com' })).status, 402);
@@ -181,8 +179,8 @@ test('la puerta de licencias: cuenta comercial solo simula hasta tener clave; co
   await flush();
   assert.ok(service.events().some(e => e.tipo === 'licencia' && e.datos.tipo === 'limpiar'));
 
-  const r2 = await req('POST', '/api/autorun', { daysBack: 30, dureza: 50, dryRun: false, autoUnsub: false });
-  assert.equal(r2.body.forcedDryRun, false);
+  const r2 = await req('POST', '/api/autorun', { daysBack: 30, dureza: 50, autoUnsub: false });
+  assert.equal(r2.status, 200, JSON.stringify(r2.body));
   await waitIdle();
   assert.equal(await count(imap.port), 1, 'con licencia movió la oferta');
   assert.equal(await count(imap.port, 'Papelera'), 1, 'a la Papelera, no la borró');
@@ -218,14 +216,8 @@ test('Sincronizar por la API: copia entre dos cuentas personales sin duplicar y 
   assert.equal((await req('POST', '/api/sync/start', { origen: a.body.account.id, destino: a.body.account.id })).status, 400);
   const before = await count(imap.port);
 
-  const dry = await req('POST', '/api/sync/start', { origen: a.body.account.id, destino: b.body.account.id, dryRun: true });
-  assert.equal(dry.status, 200, dry.text);
-  const rd = await waitSync();
-  assert.equal(rd.result.dryRun, true); assert.equal(await count(imapB.port), 0, 'la simulación no copia');
-
-  const run = await req('POST', '/api/sync/start', { origen: a.body.account.id, destino: b.body.account.id, dryRun: false });
-  assert.equal(run.body.forcedDryRun, false, 'cuentas personales: gratis');
-  for (let i = 0; i < 100; i++) { if ((await req('GET', '/api/sync')).body.result && !(await req('GET', '/api/sync')).body.result.dryRun) break; await sleep(50); }
+  const run = await req('POST', '/api/sync/start', { origen: a.body.account.id, destino: b.body.account.id });
+  assert.equal(run.status, 200, 'cuentas personales: gratis');
   const v = await waitSync();
   assert.equal(v.result.ok, true, JSON.stringify(v.result).slice(0, 400));
   assert.equal(await count(imapB.port), before);

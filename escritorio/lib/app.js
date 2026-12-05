@@ -341,12 +341,11 @@ async function createApp(o = {}) {
   async function startClean(kind, body) {
     const a = activeAccount();
     if (!a) throw httpErr(400, t('acct.none'));
-    if (kind !== 'scan' && !body.dryRun) await PLAN.ensure([a.email]); // con suscripción vigente, la cuenta ocupa su lugar
+    if (kind === 'scan') return { ...engine.start(kind, body), gate: LIC.gate(a.email, 'limpiar') };
+    await PLAN.ensure([a.email]); // con suscripción vigente, la cuenta ocupa su lugar
     const gate = LIC.gate(a.email, 'limpiar');
-    let p = { ...body }, forced = false;
-    if (kind !== 'scan' && !p.dryRun && !gate.permitido) { p = { ...p, dryRun: true, autoUnsub: false }; forced = true; emit('sys', t('lic.forcedDry', { reason: gate.motivo }), 'warn'); }
-    const view = engine.start(kind, p);
-    return { ...view, forcedDryRun: forced, gate };
+    if (!gate.permitido) throw httpErr(402, gate.motivo, { gate });
+    return { ...engine.start(kind, { ...body, dryRun: false }), gate };
   }
 
   // ---------- estáticos ----------
@@ -432,7 +431,7 @@ async function createApp(o = {}) {
     'GET /api/jobs': () => ({ current: engine.view(), pending: engine.pendingJobs() }),
     'POST /api/jobs/resume': async (b) => {
       const saved = PROGRESS.get(b.key);
-      if (!saved) throw httpErr(404, t('eng.noResume'));
+      if (!saved || saved.dryRun) throw httpErr(404, t('eng.noResume')); // las simulaciones guardadas de versiones viejas no se reanudan
       const owner = accounts().find(a => a.email === saved.account);
       if (!owner) throw httpErr(404, t('acct.notFound'));
       if (owner.id !== (activeAccount() || {}).id) { if (busy()) throw httpErr(409, t('eng.busy')); saveConfig({ activeAccount: owner.id }); }
@@ -667,8 +666,8 @@ async function createApp(o = {}) {
     // ----- Sincronizar -----
     'GET /api/sync': () => SYNC.view(),
     'POST /api/sync/start': async (b) => {
-      if (b.dryRun === false) await PLAN.ensure([b.origen, b.destino].map(id => (findAccount(id) || {}).email).filter(Boolean));
-      return SYNC.start({ origen: b.origen, destino: b.destino, dryRun: b.dryRun, folders: b.folders, excludeFolders: b.excludeFolders });
+      await PLAN.ensure([b.origen, b.destino].map(id => (findAccount(id) || {}).email).filter(Boolean));
+      return SYNC.start({ origen: b.origen, destino: b.destino, folders: b.folders, excludeFolders: b.excludeFolders });
     },
     'POST /api/sync/stop': () => { SYNC.stop(); return { ok: true }; },
 

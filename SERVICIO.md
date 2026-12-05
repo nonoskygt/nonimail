@@ -36,7 +36,7 @@ Precio por cuenta de correo y por mes o año; cada cuenta incluye limpiar y sinc
 - `suscripcion`: `null` o `{estado, periodo, cantidad, cuentas: [correo], pagado_hasta, vigente, precio_por_cuenta, total}`.
 - `token`: comprobante `NMTS1.<payload b64url>.<firma b64url>`, firmado con la misma llave Ed25519 que las licencias `NMT1.` (se verifica con `clave-publica.pem` sobre el texto `NMTS1.<payload>`). Payload: `{v: 1, uid, cuentas: [correo en minúsculas], periodo, iat, exp}` (segundos). Dura como mucho 7 días: las apps lo renuevan al abrir y cada 12 h, y lo guardan para trabajar sin conexión.
 - `POST /api/suscripcion/cubrir` `{cuenta}` → `200 {cobertura}`: la cuenta ocupa un lugar libre (o ya lo tenía). `402` si no hay suscripción vigente o no quedan lugares. Después de un `200`, las apps piden `/api/plan` otra vez para tener el token con esa cuenta.
-- Una cuenta de dominio propio puede ejecutar si tiene una licencia `NMT1.` vigente (las ya vendidas siguen valiendo) **o** si está en `cuentas` de un `NMTS1.` vigente. Si no, escanea y simula como siempre.
+- Una cuenta de dominio propio puede ejecutar si tiene una licencia `NMT1.` vigente (las ya vendidas siguen valiendo) **o** si está en `cuentas` de un `NMTS1.` vigente. Si no, solo escanea.
 - `GET/PUT /api/reglas-remitentes` responden `404 {detail, codigo: "requiere_compra"}` a quien nunca compró: las reglas quedan en el equipo y Ajustes lo explica.
 - Suscribirse, cambiar la cantidad o cancelar se hace en la web: `https://mt.nonosky.com/herramienta.html#suscripcion`.
 
