@@ -27,10 +27,10 @@ jobs:
           test -s .github/play/encryption_public_key.pem || { echo "::error::falta encryption_public_key.pem"; exit 1; }
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           curl -fsSL -o "$RUNNER_TEMP/pepk.jar" https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
-          java -jar "$RUNNER_TEMP/pepk.jar" --help 2>&1 | grep -i -E "pass|encryption" || true
-          # pepk pide las dos contraseñas; sin consola las lee de la entrada estándar.
-          printf '%s\n%s\n' "$NMT_KEYSTORE_PASSWORD" "$NMT_KEY_PASSWORD" | java -jar "$RUNNER_TEMP/pepk.jar" \
+          # Sin consola pepk no puede preguntar: las contraseñas van por argumento (enmascaradas en el log).
+          java -jar "$RUNNER_TEMP/pepk.jar" \
             --keystore="$RUNNER_TEMP/release.jks" --alias="$NMT_KEY_ALIAS" \
+            --keystore-pass="$NMT_KEYSTORE_PASSWORD" --key-pass="$NMT_KEY_PASSWORD" \
             --output=pepk-nonimail-tools.zip --include-cert \
             --rsa-aes-encryption --encryption-key-path=.github/play/encryption_public_key.pem
           rm -f "$RUNNER_TEMP/release.jks"
