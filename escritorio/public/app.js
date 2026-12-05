@@ -589,6 +589,9 @@
     if (x.estado === 'error' && x.motivo) partes.push(x.motivo);
     return partes.join(' · ');
   }
+  // Frecuencia de una tarea en veces por semana; 0 = sincronizar continua. Las de limpiar viejas traen cada_dias.
+  const textoVeces = (n) => n === 0 ? t('ui.tarea.veces0') : n === 1 ? t('ui.tarea.veces1') : n === 7 ? t('ui.tarea.veces7') : t('ui.tarea.vecesN', { n });
+  const frecuenciaTarea = (x) => x.veces_semana || (x.tipo === 'sincronizar' ? 0 : x.cada_dias ? Math.max(1, Math.min(7, Math.round(7 / x.cada_dias))) : 1);
   function renderTarea(tipo) {
     const root = $(tipo === 'limpiar' ? 'cl-tarea' : 'sy-tarea');
     if (!root || !S.config) return;
@@ -598,16 +601,18 @@
     if (!origen || (tipo === 'sincronizar' && (!destino || destino.id === origen.id))) { root.hidden = true; return; }
     root.hidden = false;
     const P = planInfo(), x = P.incluida ? tareaPara(tipo, origen, destino) : null;
-    const cfgT = S.config.tareas || { cadaDias: [7], cadaDiasDefault: 7 };
+    const cfgT = S.config.tareas || { vecesSemana: [1, 2, 3, 4, 5, 6, 7], vecesSemanaDefault: 1 };
+    const sinc = tipo === 'sincronizar';
+    S.tareaVeces = S.tareaVeces || {};
     const sw = h('input', { type: 'checkbox' }); sw.checked = !!x; sw.disabled = !P.incluida || S.tareas == null;
     const head = h('div', { class: 'row' }, h('label', { class: 'switch' }, sw, h('i'), h('span', { text: t('ui.tarea.keep') })));
     let dias = null;
-    if (tipo === 'limpiar' && P.incluida) {
-      dias = h('select', { 'aria-label': t('ui.tarea.every') }, cfgT.cadaDias.map(n => h('option', { value: String(n), text: t('ui.tarea.days', { n }) })));
-      dias.value = String(x ? x.cada_dias : (S.tareaDias || cfgT.cadaDiasDefault));
+    if (P.incluida) {
+      dias = h('select', { 'aria-label': t('ui.tarea.every') }, (sinc ? [0] : []).concat(cfgT.vecesSemana).map(n => h('option', { value: String(n), text: textoVeces(n) })));
+      dias.value = String(x ? frecuenciaTarea(x) : (S.tareaVeces[tipo] ?? (sinc ? 0 : cfgT.vecesSemanaDefault)));
       dias.onchange = async () => {
-        S.tareaDias = parseInt(dias.value, 10);
-        if (x) { try { await api('POST', '/api/tareas/cambiar', { id: x.id, cadaDias: S.tareaDias }); await loadTareas(); } catch (e) { fail(e); } }
+        S.tareaVeces[tipo] = parseInt(dias.value, 10);
+        if (x) { try { await api('POST', '/api/tareas/cambiar', { id: x.id, tipo, vecesSemana: S.tareaVeces[tipo] }); await loadTareas(); } catch (e) { fail(e); } }
         else renderTarea(tipo);
       };
       head.append(h('label', { class: 'fld' }, h('span', { text: t('ui.tarea.every') }), dias));
@@ -617,8 +622,8 @@
     else if (x) head.append(tareaEstado(x));
     root.append(head);
     if (P.incluida) {
-      const n = tipo === 'limpiar' ? (x ? x.cada_dias : parseInt(dias.value, 10)) : ((x && x.cada_minutos) || 15);
-      root.append(h('div', { class: 'hint', text: tipo === 'limpiar' ? t('ui.tarea.cleanHint', { n, d: x ? x.dureza : tareaDureza() }) : t('ui.tarea.syncHint', { n }) }));
+      const f = textoVeces(parseInt(dias.value, 10)).toLowerCase();
+      root.append(h('div', { class: 'hint', text: tipo === 'limpiar' ? t('ui.tarea.cleanHint', { f, d: x ? x.dureza : tareaDureza() }) : t('ui.tarea.syncHint', { f }) }));
       if (x) root.append(h('div', { class: 'hint', text: tareaUltima(x) }));
       if (S.tareasError) root.append(h('div', { class: 'msgline bad', text: S.tareasError }));
     }
@@ -635,7 +640,7 @@
     };
   }
   // Consentimiento explícito para guardar las credenciales cifradas; con «Iniciar sesión con Google» pide contraseña de aplicación
-  function consentTarea(tipo, origen, destino, cadaDias) {
+  function consentTarea(tipo, origen, destino, vecesSemana) {
     return new Promise((resolve) => {
       const cuentas = [origen].concat(destino ? [destino] : []);
       const pass = new Map();
@@ -651,7 +656,7 @@
         go.disabled = true; clear(msg);
         try {
           const val = (a) => (a && pass.has(a.id) ? pass.get(a.id).value.trim() : undefined);
-          await api('POST', '/api/tareas/activar', { tipo, accountId: origen.id, destinoId: destino ? destino.id : undefined, cadaDias, dureza: tareaDureza(), consentimiento: true, password: val(origen), passwordDestino: val(destino) });
+          await api('POST', '/api/tareas/activar', { tipo, accountId: origen.id, destinoId: destino ? destino.id : undefined, vecesSemana, dureza: tareaDureza(), consentimiento: true, password: val(origen), passwordDestino: val(destino) });
           toast(t('ui.tarea.on'), 'ok'); close(true);
         } catch (e) { clear(msg).append(h('div', { class: 'msgline bad', text: e.message })); go.disabled = false; }
       };

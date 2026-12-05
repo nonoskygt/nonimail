@@ -169,8 +169,8 @@
   },
   "tareas": {
     "path": "/api/tareas",
-    "cadaDias": [1, 3, 7, 14, 30],
-    "cadaDiasDefault": 7,
+    "vecesSemana": [1, 2, 3, 4, 5, 6, 7],
+    "vecesSemanaDefault": 1,
     "durezaMin": 30
   },
   "updates": {

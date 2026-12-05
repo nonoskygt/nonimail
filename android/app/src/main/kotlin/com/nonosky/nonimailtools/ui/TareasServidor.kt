@@ -77,7 +77,8 @@ fun BloqueTareaServidor(tipo: String, cuenta: Cuenta, destino: Cuenta?, dureza: 
     var trabajando by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var consentir by remember { mutableStateOf(false) }
-    var cadaDias by rememberSaveable(tarea?.id) { mutableIntStateOf(tarea?.cadaDias ?: cfg.cadaDiasDefault) }
+    // Times a week; 0 = continuous (only Sincronizar).
+    var veces by rememberSaveable(tarea?.id) { mutableIntStateOf(tarea?.frecuencia() ?: if (tipo == Tarea.SINCRONIZAR) 0 else cfg.vecesSemanaDefault) }
 
     fun correr(accion: () -> ResultadoTareas<*>) {
         trabajando = true; error = null
@@ -101,18 +102,18 @@ fun BloqueTareaServidor(tipo: String, cuenta: Cuenta, destino: Cuenta?, dureza: 
             { on -> if (on) consentir = true else tarea?.let { t -> correr { app.tareasServidor.borrar(t.id) } } },
             detalle = when {
                 !disponible -> stringResource(R.string.incluido_suscripcion)
-                tipo == Tarea.LIMPIAR -> stringResource(R.string.tarea_limpiar_detalle, cadaDias, durezaTarea)
-                else -> stringResource(R.string.tarea_sync_detalle, tarea?.cadaMinutos ?: SYNC_MINUTOS)
+                tipo == Tarea.LIMPIAR -> stringResource(R.string.tarea_limpiar_detalle, textoVeces(veces).lowercase(), durezaTarea)
+                else -> stringResource(R.string.tarea_sync_detalle, textoVeces(veces).lowercase())
             },
             activo = disponible && !trabajando && (tipo == Tarea.LIMPIAR || destino != null),
         )
-        if (disponible && tipo == Tarea.LIMPIAR) {
+        if (disponible) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (n in cfg.cadaDias) {
-                    Pastilla(pluralStringResource(R.plurals.tarea_cada_dias, n, n), n == cadaDias, {
-                        if (!trabajando && n != cadaDias) {
-                            cadaDias = n
-                            tarea?.let { t -> correr { app.tareasServidor.cambiar(t.id, cadaDias = n) } }
+                for (n in (if (tipo == Tarea.SINCRONIZAR) listOf(0) else emptyList()) + cfg.vecesSemana) {
+                    Pastilla(textoVeces(n), n == veces, {
+                        if (!trabajando && n != veces) {
+                            veces = n
+                            tarea?.let { t -> correr { app.tareasServidor.cambiar(t.id, vecesSemana = n) } }
                         }
                     }, activa = !trabajando)
                 }
@@ -148,15 +149,20 @@ fun BloqueTareaServidor(tipo: String, cuenta: Cuenta, destino: Cuenta?, dureza: 
             val dd = destino?.let { app.tareasServidor.credencial(it, claveDestino) }
             if (c == null || (tipo == Tarea.SINCRONIZAR && dd == null)) { error = ctx.getString(R.string.tarea_err_credenciales); return@DialogoConsentimiento }
             correr {
-                if (tipo == Tarea.LIMPIAR) app.tareasServidor.crearLimpiar(c, cadaDias, durezaTarea)
-                else app.tareasServidor.crearSincronizar(c, dd!!)
+                if (tipo == Tarea.LIMPIAR) app.tareasServidor.crearLimpiar(c, veces, durezaTarea)
+                else app.tareasServidor.crearSincronizar(c, dd!!, veces)
             }
         }
     }
 }
 
-/** The service runs the sync every 15 minutes; shown until the task brings its own value. */
-private const val SYNC_MINUTOS = 15
+/** «Continua (cada 15 min)», «1 vez por semana», «N veces por semana» or «Todos los días». */
+@Composable
+private fun textoVeces(n: Int): String = when (n) {
+    0 -> stringResource(R.string.tarea_veces_continua)
+    7 -> stringResource(R.string.tarea_veces_diario)
+    else -> pluralStringResource(R.plurals.tarea_veces_semana, n, n)
+}
 
 /** Explicit consent to store the credentials; a Google sign-in account also gives an app password here. */
 @Composable

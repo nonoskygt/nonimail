@@ -149,9 +149,9 @@ data class ServicioDefaults(
     val planPath: String = "/api/plan",
     val cubrirPath: String = "/api/suscripcion/cubrir",
     val tareasPath: String = "/api/tareas",
-    /** «Mantener funcionando en el servidor» for Limpiar: every how many days. */
-    val cadaDias: List<Int> = listOf(1, 3, 7, 14, 30),
-    val cadaDiasDefault: Int = 7,
+    /** «Mantener funcionando en el servidor»: times a week (Sincronizar also offers 0 = continuous). */
+    val vecesSemana: List<Int> = listOf(1, 2, 3, 4, 5, 6, 7),
+    val vecesSemanaDefault: Int = 1,
     /** The automatic cleaning on the server never goes below this hardness. */
     val durezaMin: Int = 30,
     val timeoutMs: Int = 20_000,

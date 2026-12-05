@@ -44,8 +44,8 @@ class ServicioTest {
         assertEquals(listOf(1, 5, 20), pr.mensual.map { it.desde })
         assertEquals(listOf("3.00", "2.50", "2.00"), pr.mensual.map { it.precio })
         assertEquals(listOf("29.00", "24.00", "19.00"), pr.anual.map { it.precio })
-        assertEquals(listOf(1, 3, 7, 14, 30), Defaults.instance.servicio.cadaDias)
-        assertTrue(Defaults.instance.servicio.cadaDiasDefault in Defaults.instance.servicio.cadaDias)
+        assertEquals(listOf(1, 2, 3, 4, 5, 6, 7), Defaults.instance.servicio.vecesSemana)
+        assertTrue(Defaults.instance.servicio.vecesSemanaDefault in Defaults.instance.servicio.vecesSemana)
         assertEquals(50, Defaults.instance.iaNonosky.maxItems)
     }
 
@@ -61,15 +61,18 @@ class ServicioTest {
         val http = Falso(RespuestaHttp(201, tareaJson))
         val api = TareasApi("https://s.example/", "/api/tareas", { "tok" }, 1000, http)
         val c = CredencialTarea("Ana@Empresa.com", "imap.x", 993, "", "secreta", true)
-        val r = api.crearLimpiar(c, 7, 120)
+        val r = api.crearLimpiar(c, 3, 120)
         assertTrue(r is ResultadoTareas.Ok)
         val t = (r as ResultadoTareas.Ok).valor
+        assertEquals(1, t.frecuencia())                                    // old task: every 7 days = once a week
         assertEquals("pausada", t.estado); assertEquals("suscripcion", t.motivo); assertEquals("12 a la papelera", t.ultimoResumen)
         assertTrue(t.es("limpiar", "ANA@empresa.com")); assertFalse(t.es("sincronizar", "ana@empresa.com"))
         val (metodo, url, cuerpo) = http.pedidos.single()
         assertEquals("POST", metodo); assertEquals("https://s.example/api/tareas", url)
         val o = Json.parseToJsonElement(cuerpo!!).jsonObject
         assertEquals("true", o["consentimiento"]!!.jsonPrimitive.content)
+        assertEquals("3", o["veces_semana"]!!.jsonPrimitive.content)
+        assertNull(o["cada_dias"])
         assertEquals("100", o["dureza"]!!.jsonPrimitive.content)          // clamped to 0-100
         assertEquals("ana@empresa.com", o["cuenta"]!!.jsonObject["correo"]!!.jsonPrimitive.content)
         assertEquals("ana@empresa.com", o["cuenta"]!!.jsonObject["usuario"]!!.jsonPrimitive.content)
@@ -84,7 +87,7 @@ class ServicioTest {
         assertEquals(ResultadoTareas.Error(401, null, null), TareasApi("https://s.example", "/api/tareas", { null }, 1000, Falso(RespuestaHttp(200, ""))).borrar("t1"))
         val lista = TareasApi("https://s.example", "/api/tareas", { "t" }, 1000, Falso(RespuestaHttp(200, """{"tareas":[$tareaJson,{"sin":"id"}]}"""))).listar()
         assertEquals(1, (lista as ResultadoTareas.Ok).valor.size)
-        assertNotNull(TareasApi.cuerpoCambio(null, 3, null, null, null)["cada_dias"])
+        assertNotNull(TareasApi.cuerpoCambio(null, 3, null, null, null)["veces_semana"])
     }
 
     @Test fun duplicadaTopeYDurezaMinima() {
